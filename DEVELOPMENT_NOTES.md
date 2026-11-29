@@ -292,3 +292,11 @@ Changes in this candidate:
 Verification performed in this workspace: Node syntax check and automated test scripts are run against the candidate package. These checks validate configuration and regression behavior only; they do not prove that Esri tiles cover every location/zoom or that the fix has been deployed to GitHub Pages or tested on the user's iPhone.
 
 Remaining data limitation: the AWS/Tilezen Terrarium DEM is a broad-scale elevation source. Zooming farther in can enlarge its existing elevation samples but cannot reveal property-scale LiDAR detail. High-resolution Nova Scotia LiDAR still needs a suitable tile endpoint and coverage/licensing check.
+
+## Elevation bands and tap-to-inspect update (working candidate)
+- Replaced the old topographic raster-circle presentation in the Topographic map selection with a transparent, color-coded elevation overlay generated from AWS Terrain Tiles (Terrarium RGB elevation encoding).
+- Elevation bands are currently fixed to metre ranges: blue 0–50 m, green 50–100 m, yellow 100–150 m, orange 150–200 m, and red 200 m+. This makes the highest areas red and progressively lower areas blue. The on-screen legend explains the bands.
+- Tapping the map in normal map mode now drops a visible elevation marker, fetches the estimated elevation for that exact coordinate, and displays both elevation and coordinates. Older asynchronous responses are ignored so a slow earlier request cannot overwrite a newer point.
+- The terrain overlay uses cached source tiles and a bounded 96-tile in-memory cache. Elevation sampling and map tiles still require internet; this is not an offline elevation dataset. Accuracy depends on the source DEM resolution and should be treated as an estimate, not survey-grade data.
+- Added `test_elevation_color_inspection.cjs` covering tile source/decoding, five ordered bands, legend, topographic activation, tap marker, elevation readout, and stale-request protection.
+- Validation: inline JavaScript syntax check passed; all existing `test_*.cjs` scripts passed; all 8 new elevation regression checks passed. Real-device rendering and AWS tile CORS/network behavior still require iPhone testing.
