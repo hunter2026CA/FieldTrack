@@ -1,26 +1,22 @@
-FIELDTRACK — v14.3.1 TERRAIN PREVIEW PACKAGE
+FIELDTRACK v14.4.1 — 3D CLOSE-ZOOM RESILIENCE CANDIDATE
 
-What changed
-- The main app (index.html) now has a 2D / 3D terrain switch.
-- 2D Leaflet remains the default and fallback.
-- 3D uses satellite imagery over real elevation-driven terrain, with tilt/rotation controls, hillshade, and selectable relief exaggeration.
-- Saved pins, user-drawn property boundaries, GPS route/location, measurement shapes, imported GeoJSON and user-loaded ownership features are mirrored into the 3D view.
-- Crown Land is requested in 3D through the provincial MapServer export endpoint, but this has NOT been live-tested. If that layer fails in 3D, the 2D map remains available.
+Purpose
+Fix the 3D map allowing zoom beyond the imagery sources' declared zoom coverage and keep a single missing elevation tile from forcing the whole 3D map back to 2D.
 
-Important status
-This is a v14.3.1 PREVIEW, not v14.4 and not a production release. The 19 automated Node tests passed, but they are static/mocked checks. Live imagery/DEM/Crown Land requests, iPhone Safari/WebGL performance, GPS behavior, and GitHub Pages deployment still need to be checked. The global DEM is regional-scale elevation, not property-scale LiDAR. Nova Scotia LiDAR coverage needs tile-by-tile verification.
+Files
+- index.html: updated app build (replace the repository root index.html)
+- test_*.cjs: local regression checks (optional to upload; useful to keep in the repository)
+- DEVELOPMENT_NOTES.md: change log and verification limits
 
-How to upload to the existing GitHub repository from iPhone
-1. Extract this ZIP in the iPhone Files app.
-2. Open https://github.com/hunter2026CA/FieldTrack
-3. Choose Add file > Upload files.
-4. Upload the extracted top-level contents so index.html is replaced. Keep the README, DEVELOPMENT_NOTES, MAP_VIEWS_TECHNICAL_SPIKE, FEATURE_BACKLOG_v14, test scripts, and versioned snapshots.
-5. Suggested commit message: Add integrated 3D terrain preview (v14.3.1; not release v14.4).
-6. After the commit and Pages rebuild, open the hosted app on iPhone over HTTPS. Confirm the 2D/3D switch, terrain relief, rotation, saved pins/boundary/route, Crown Land visibility, and return-to-2D behavior.
+Suggested GitHub upload
+Upload the contents of this ZIP to the repository root and replace the existing index.html when GitHub asks. Keep all existing app files unless they are explicitly replaced by this package. Commit with a message such as: Fix 3D close zoom and preserve terrain fallback.
 
-Do not upload private hunting coordinates, personal property data, passwords, API keys, or other secrets. This package contains no user-specific hunting locations or credentials.
+After publishing
+1. Open the GitHub Pages app and choose 3D terrain.
+2. Zoom in to the same area that previously showed “Map not available”.
+3. Confirm the map stops at zoom 19 rather than zooming farther, and that imagery plus pins/boundaries remain visible.
+4. If a DEM tile is unavailable, the 3D map should remain visible and show a warning; zoom out slightly for more complete relief.
+5. Confirm the 2D map still works as before.
 
-Cost note
-The use of MapLibre itself does not make all data providers free for unlimited commercial use. Imagery, elevation, Crown Land service usage, hosting, quotas, and attribution/terms still need review before promising a permanently free no-subscription app.
-
-Scope remains unchanged: no group chat and no shared trail-camera photo uploads.
+Verification
+15 Node test scripts passed in the model workspace, including the new close-zoom regression test. These are static/mock checks only. No GitHub upload, commit, deployment, live tile check, or iPhone test was performed by this workspace.

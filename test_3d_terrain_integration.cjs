@@ -9,9 +9,17 @@ for (const id of ['map3d', 'quick3d', 'show2d', 'show3d', 'mapModeStatus', 'terr
 assert.match(html, /maplibre-gl@5\.6\.2\/dist\/maplibre-gl\.js/);
 assert.match(html, /type:'raster-dem'/);
 assert.match(html, /encoding:'terrarium'/);
+assert.match(html, /encoding:'terrarium',maxzoom:12/);
+assert.match(html, /maxTileCacheSize:40/);
+assert.match(html, /minZoom:3,maxZoom:19/);
+assert.match(html, /let map3dMap=null,map3dReady=false,mapMode='2d',demTileWarningShown=false/);
+assert.match(html, /pitch:45,bearing:0,maxPitch:70/);
+assert.match(html, /layout:\{visibility:'none'\},paint:\{.*hillshade-exaggeration/);
 assert.match(html, /elevation-tiles-prod\/terrarium\/\{z\}\/\{x\}\/\{y\}\.png/);
 assert.match(html, /World_Imagery\/MapServer\/tile/);
 assert.match(html, /map3dMap\.setTerrain\(\{source:'ft-dem',exaggeration:/);
+assert.match(html, /terrainRelief[^]*?Natural elevation \(1\.0×\)[^]*?selected/);
+assert.match(html, /id="hillshadeToggle" type="checkbox"/);
 assert.match(html, /ft-hillshade-layer/);
 assert.match(html, /hillshadeToggle/);
 assert.match(html, /crownLandServiceUrl\+'\/export\?bbox=\{bbox-epsg-3857\}/);
@@ -26,9 +34,14 @@ assert.match(html, /map\.fire\('click',\{latlng:ll/);
 assert.match(html, /map3dMap\.getCenter\(\)/);
 assert.match(html, /map\.setView\(\[center\.lat,center\.lng\]/);
 assert.match(html, /maplibregl\.supported\(\)/);
-assert.match(html, /Returned to the 2D map/);
+assert.match(html, /some elevation tiles are unavailable at this zoom/i);
+assert.match(html, /map3dMap\.on\('zoomend',[^]*?getZoom\(\)<=12/);
+const demErrorHandler = html.match(/map3dMap\.on\('error',event=>\{([\s\S]*?)\}\);/);
+assert.ok(demErrorHandler, 'missing MapLibre tile error handler');
+assert.doesNotMatch(demErrorHandler[1], /setMapMode\('2d'\)/, 'a single missing DEM tile must not force the entire 3D map back to 2D');
+assert.match(html, /The 2D map is still available/);
 assert.doesNotMatch(html, /demotiles\.maplibre\.org/);
-assert.match(html, /v14\.3\.1 • terrain preview/);
+assert.match(html, /Map-first prototype v14\.4\.1/);
 
 // Every literal DOM lookup in the main script must resolve to a unique element.
 const ids = [...html.matchAll(/\bid=["']([^"']+)["']/g)].map(match => match[1]);
@@ -50,4 +63,4 @@ for (const fn of ['drawPins', 'renderBoundary', 'drawTrack', 'updateGpsOverlay']
   assert.match(body, /syncMapLibreOverlays/ , `${fn} does not synchronize the 3D overlay`);
 }
 
-console.log('PASS: integrated 2D/3D terrain mode, satellite + Terrarium DEM, hillshade, Crown Land and hunting-overlay wiring, camera handoff/fallback, unique DOM IDs, and inline JavaScript syntax.');
+console.log('PASS: integrated 2D/3D terrain mode, close-zoom cap, graceful DEM tile errors, satellite + Terrarium DEM, hillshade, Crown Land and hunting-overlay wiring, camera handoff/fallback, unique DOM IDs, and inline JavaScript syntax.');

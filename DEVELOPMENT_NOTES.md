@@ -1,7 +1,7 @@
 # FieldTrack — build notes
 
-**Build checked:** 2026-11-28  
-**Current artifact:** `index.html` / `FieldTrack_Interactive_Prototype_v14.3.1-terrain-preview.html` (preview; last hosted user-verified checkpoint remains v14.3)
+**Build checked:** 2026-11-29  
+**Current artifact in this workspace:** `index.html` / v14.4.1 close-zoom candidate (not yet verified on the live GitHub Pages site; hosted checkpoint must be confirmed separately)
 
 ## Scope kept
 
@@ -264,3 +264,31 @@ The private GitHub repository is user-controlled and no authenticated GitHub con
 - Inspection found that `syncMapLibreOverlays()` continued rebuilding all MapLibre GeoJSON sources whenever GPS fixes, pins, boundaries, or measurement shapes changed, even after switching back to the hidden 2D Leaflet map. GPS updates could therefore trigger unnecessary GeoJSON conversion and WebGL source updates in the background.
 - Changed the synchronization function in `index.html` and its extracted `app-inline.js` mirror to return immediately unless 3D mode is active. Switching into 3D already performs a full overlay sync, so the visible 3D map catches up when needed.
 - This is a targeted reduction in background work; it does not remove the cost of rendering live 3D terrain while 3D is selected. Needs an iPhone before/after feel test.
+
+## 3D terrain performance pass — 2026-11-28
+
+User reported that 3D terrain is slow/choppy while using FieldTrack on iPhone. Applied a conservative rendering profile in the main `index.html`:
+
+- Lowered the Terrarium DEM source maximum zoom from 15 to 12 to reduce high-detail elevation tile work (higher zoom levels now overzoom available DEM tiles).
+- Changed the default terrain exaggeration from 1.35× to natural 1.0×; stronger relief remains user-selectable.
+- Disabled hillshade by default; users can still enable it manually. Hillshade was an additional terrain-processing pass on the same DEM.
+- Reduced initial camera pitch from 58° to 45° and max pitch from 82° to 70°.
+- Set MapLibre's tile cache cap to 40 tiles to limit memory pressure on mobile devices.
+- Kept the 2D map, satellite imagery, Crown Land overlay, and saved hunting overlays in place.
+
+Verification: all 19 `test_*.cjs` scripts passed, including integrated 3D terrain wiring, inline script syntax, map layers, GPS, saved pins/boundaries, speedometer, weather and wind forecast tests. These are local automated/static checks; actual iPhone frame rate and heat/battery use still need the user's device test. The change is not committed or deployed by this workspace.
+
+
+## 2026-11-29 — 3D close-zoom resilience pass (v14.4.1 candidate)
+
+User-observed issue: the 3D map can show “Map not available” when zoomed very close; the 2D map remains available.
+
+Changes in this candidate:
+- Set the MapLibre map maximum zoom to 19, matching the advertised maximum zoom of the Esri imagery, road-label, and place-label sources and the existing 2D map ceiling. MapLibre's documented default map maximum is 22, so the 3D map previously allowed zoom levels beyond the imagery sources' declared maximum.
+- Keep the DEM source at maxzoom 12 and the 40-tile cache cap. This preserves the mobile performance change rather than blindly increasing elevation tile work. At zooms above the source maximum, MapLibre reuses source data at its maximum zoom; higher zoom does not create new elevation detail.
+- Change DEM tile-error handling: a missing/failed elevation tile now shows a clear warning while keeping 3D satellite imagery and hunting overlays active. It no longer forces the whole map back to 2D for an individual DEM tile error. The warning clears after zooming back to 12 or below.
+- Add a focused close-zoom regression test and extend the integrated 3D test.
+
+Verification performed in this workspace: Node syntax check and automated test scripts are run against the candidate package. These checks validate configuration and regression behavior only; they do not prove that Esri tiles cover every location/zoom or that the fix has been deployed to GitHub Pages or tested on the user's iPhone.
+
+Remaining data limitation: the AWS/Tilezen Terrarium DEM is a broad-scale elevation source. Zooming farther in can enlarge its existing elevation samples but cannot reveal property-scale LiDAR detail. High-resolution Nova Scotia LiDAR still needs a suitable tile endpoint and coverage/licensing check.
