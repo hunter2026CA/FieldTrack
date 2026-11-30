@@ -44,7 +44,7 @@ button{cursor:pointer;font-weight:650}button.primary{background:var(--accent);co
 .saved-location{border-top:1px solid var(--line);padding:9px 0}.saved-location:first-child{border-top:0}.saved-location-title{font-weight:750;font-size:13px}.saved-location-meta{font-size:11px;color:var(--muted);line-height:1.45;overflow-wrap:anywhere}.saved-location-actions{display:flex;gap:5px;margin-top:5px}.saved-location-actions button{padding:6px;font-size:11px;margin:0} .saved-location-actions button[data-action="delete"]{border-color:#81534b;color:#ffd1c9}
 .checkline{display:flex;align-items:center;gap:8px;margin:8px 0;color:var(--muted);font-size:12px}
 .checkline input{width:auto;margin:0;accent-color:var(--accent)}
-.elevation-band-legend{margin:8px 0;padding:9px;border:1px solid var(--line);border-radius:9px;background:#111a13;font-size:11px;color:var(--muted)}.elevation-band-legend strong{display:block;color:var(--text);margin-bottom:6px}.elevation-band-legend div{display:flex;align-items:center;gap:7px;margin:4px 0}.elevation-band-legend i{display:inline-block;width:22px;height:10px;border-radius:3px}.band-low{background:#2878c8}.band-midlow{background:#36a66b}.band-mid{background:#e5cf36}.band-high{background:#ef8b2c}.band-highest{background:#d93636}.elevation-band-legend p{margin-top:7px}.legend-list{display:grid;gap:10px;margin-top:8px}
+.elevation-band-legend{margin:8px 0;padding:9px;border:1px solid var(--line);border-radius:9px;background:#111a13;font-size:11px;color:var(--muted)}.elevation-band-legend strong{display:block;color:var(--text);margin-bottom:6px}.elevation-band-legend p{margin-top:7px}.legend-list{display:grid;gap:10px;margin-top:8px}.elevation-legend-group{display:grid;gap:8px;padding:9px;border:1px solid var(--line);border-radius:9px;background:#111a13}.elevation-legend-group[hidden]{display:none}.elevation-legend-group>strong{font-size:12px;color:var(--text)}.legend-item[hidden]{display:none!important}.legend-swatch.elevation-blue{background:#2878c8}.legend-swatch.elevation-green{background:#36a66b}.legend-swatch.elevation-yellow{background:#e5cf36}.legend-swatch.elevation-orange{background:#ef8b2c}.legend-swatch.elevation-red{background:#d93636}
 .legend-item{display:flex;align-items:flex-start;gap:10px;font-size:12px;color:var(--muted);line-height:1.4}
 .legend-item strong{display:block;color:var(--text);font-size:12px}
 .legend-swatch{display:block;flex:0 0 30px;height:15px;margin-top:2px;border-radius:4px}
@@ -66,7 +66,7 @@ button{cursor:pointer;font-weight:650}button.primary{background:var(--accent);co
 </style>
 </head>
 <body>
-<header><div><div class="brand">FIELD<span>TRACK</span></div><div class="sub">GPS speed • Wind forecast • Pins • Boundaries • Area measurement</div></div><span class="badge">Map-first prototype v14.4.1 • harvest journal</span></header>
+<header><div><div class="brand">FIELD<span>TRACK</span></div><div class="sub">GPS speed • Wind forecast • Pins • Boundaries • Area measurement</div></div><span class="badge">Map-first prototype v14.4.2 • elevation colour bands</span></header>
 <main>
 <aside>
  <div class="card"><h3>Map & terrain</h3>
@@ -74,9 +74,9 @@ button{cursor:pointer;font-weight:650}button.primary{background:var(--accent);co
   <label class="sub" for="terrainRelief">3D terrain relief</label><select id="terrainRelief"><option value="1" selected>Natural elevation (1.0×)</option><option value="1.35">Enhanced relief (1.35×)</option><option value="1.7">Strong relief (1.7×)</option><option value="2">Maximum relief (2.0×)</option></select>
   <label class="checkline"><input id="hillshadeToggle" type="checkbox"> Show terrain hillshade</label>
   <p id="terrainStatus" role="status" aria-live="polite">2D map active. 3D uses satellite imagery over global elevation data; local LiDAR detail is a future upgrade.</p>
-  <label class="sub" for="maptype">2D base map (3D uses satellite imagery)</label><select id="maptype"><option value="street">Road map</option><option value="topo">Topographic contours</option><option value="sat">Satellite imagery</option></select>
+  <label class="sub" for="maptype">2D base map (3D uses satellite imagery)</label><select id="maptype"><option value="street">Road map</option><option value="topo">Elevation colour bands</option><option value="sat">Satellite imagery</option></select>
   <label class="checkline"><input id="satelliteLabels" type="checkbox" checked> Show road and area names on satellite view</label>
-  <div id="elevationBandLegend" class="elevation-band-legend" hidden><strong>Elevation bands (metres)</strong><div><i class="band-low"></i> 0–50 m · lowest</div><div><i class="band-midlow"></i> 50–100 m</div><div><i class="band-mid"></i> 100–150 m</div><div><i class="band-high"></i> 150–200 m</div><div><i class="band-highest"></i> 200 m+ · highest</div><p>Higher ground is red; lower ground is blue. Tap anywhere on the map to drop an elevation point.</p></div>
+  <div id="elevationBandControl" class="elevation-band-legend" hidden><strong>Elevation colour overlay</strong><p id="elevationBandStatus" role="status" aria-live="polite">Choose Elevation colour bands to colour the map by height.</p><p>Blue is lowest and red is highest. The matching colour key is in Map legend. Tap the map to inspect a point’s estimated elevation.</p></div>
   <p>3D terrain uses <a href="https://registry.opendata.aws/terrain-tiles/" target="_blank" rel="noopener">AWS Terrain Tiles</a> (Mapzen/Tilezen; bare-earth elevation). Higher-detail provincial LiDAR DEMs, DSMs and hillshades are available in some Nova Scotia areas through the <a href="https://nsgi.novascotia.ca/datalocator/elevation" target="_blank" rel="noopener">Nova Scotia Elevation Explorer</a>; coverage and tile integration still need checking.</p>
   <div class="row"><button id="locate" class="primary">My location</button><button id="measure">Measure distance</button></div>
   <div class="row"><button id="measureArea">Measure area</button><button id="finishArea" disabled>Finish area (3+ points)</button></div>
@@ -147,6 +147,14 @@ button{cursor:pointer;font-weight:650}button.primary{background:var(--accent);co
  </div>
  <div class="card"><h3>Map legend</h3>
   <div class="legend-list">
+   <div id="elevationLegendGroup" class="elevation-legend-group" hidden>
+    <strong>Elevation bands (metres)</strong>
+    <div class="legend-item"><span class="legend-swatch elevation-blue" aria-hidden="true"></span><div><strong>Blue · 0–50 m</strong>Lowest ground</div></div>
+    <div class="legend-item"><span class="legend-swatch elevation-green" aria-hidden="true"></span><div><strong>Green · 50–100 m</strong>Lower ground</div></div>
+    <div class="legend-item"><span class="legend-swatch elevation-yellow" aria-hidden="true"></span><div><strong>Yellow · 100–150 m</strong>Middle elevation</div></div>
+    <div class="legend-item"><span class="legend-swatch elevation-orange" aria-hidden="true"></span><div><strong>Orange · 150–200 m</strong>Higher ground</div></div>
+    <div class="legend-item"><span class="legend-swatch elevation-red" aria-hidden="true"></span><div><strong>Red · 200 m+</strong>Highest ground</div></div>
+   </div>
    <div class="legend-item"><span class="legend-swatch crown" aria-hidden="true"></span><div><strong>Crown land</strong>Official Crown Land map overlay (server-rendered; verify parcels and access)</div></div>
    <div class="legend-item"><span class="legend-swatch boundary" aria-hidden="true"></span><div><strong>Property boundary</strong>Green outline drawn by you; not a legal survey</div></div>
    <div class="legend-item"><span class="legend-marker" aria-hidden="true"></span><div><strong>Saved stands &amp; waypoints</strong>Blue map pins saved on this device</div></div>
@@ -178,7 +186,7 @@ button{cursor:pointer;font-weight:650}button.primary{background:var(--accent);co
   <p id="harvestStatus" role="status" aria-live="polite">No harvest entries saved yet.</p>
   <div id="harvestList" aria-live="polite"></div>
  </div>
- <div class="card"><h3>Elevation inspection</h3><div id="elevation" class="metric">—</div><p id="coords">Tap a point on the map to view coordinates and estimated elevation.</p><p>Elevation uses a free public elevation endpoint where available. Topographic map layers can show contours, but accuracy varies.</p></div>
+ <div class="card"><h3>Elevation inspection</h3><div id="elevation" class="metric">—</div><p id="coords">Tap a point on the map to view coordinates and estimated elevation.</p><p>The colour overlay shows broad elevation bands from public terrain tiles. A tapped point uses a separate public elevation lookup. Both are estimates, need internet, and are not survey-grade or property-level LiDAR.</p></div>
  <div class="card"><h3>Privacy & limits</h3><p>Pins are stored locally in this browser and can be exported as GeoJSON. Weather/elevation requests need an internet connection. Map tiles and public APIs have their own availability and usage limits. This prototype is not an official land-access or navigation authority.</p></div>
 </aside>
 <div id="map" aria-label="Interactive field map"></div>
@@ -208,22 +216,43 @@ map.on('moveend',()=>{const c=map.getCenter();saveLocal('fieldtrack-map-view',{c
 const street=L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png',{maxZoom:19,attribution:'<a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">© OpenStreetMap contributors</a>'});
 const topo=L.tileLayer('https://tile.openmaps.fr/opentopomap/{z}/{x}/{y}.png',{maxZoom:17,attribution:'<a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">© OpenStreetMap contributors</a> | <a href="https://github.com/sletuffe/OpenTopoMap" target="_blank" rel="noopener">© OpenTopoMap-R</a> | <a href="https://openmaps.fr/donate" target="_blank" rel="noopener">Donation</a>'});
 // Colorized elevation overlay: AWS Terrain Tiles use Terrarium RGB encoding.
-// Blue/green = lower ground; yellow/orange/red = progressively higher ground.
+// The visible colour ramp is deliberately stronger than the first candidate so
+// the bands are obvious over the road map. Failed requests are evicted so retry works.
+function terrariumElevation(red,green,blue){return red*256+green+blue/256-32768;}
+function elevationBandColor(elevation){
+  if(elevation<50)return [40,120,200];
+  if(elevation<100)return [54,166,107];
+  if(elevation<150)return [229,207,54];
+  if(elevation<200)return [239,139,44];
+  return [217,54,54];
+}
 const elevationTileCache=new Map();
 const elevationBands=L.GridLayer.extend({
-  options:{tileSize:256,opacity:.58,updateWhenIdle:true,keepBuffer:1},
+  options:{tileSize:256,opacity:.92,updateWhenIdle:true,keepBuffer:1,zIndex:210},
   createTile:function(coords,done){
     const canvas=L.DomUtil.create('canvas','leaflet-tile');canvas.width=256;canvas.height=256;
     const ctx=canvas.getContext('2d',{willReadFrequently:true});
+    if(!ctx){done(Error('Canvas rendering is unavailable'),canvas);return canvas;}
     const z=Math.min(coords.z,12),factor=Math.pow(2,coords.z-z),x=Math.floor(coords.x/factor),y=Math.floor(coords.y/factor),key=`${z}/${x}/${y}`;
-    const paint=(bitmap)=>{try{const source=document.createElement('canvas');source.width=256;source.height=256;const sc=source.getContext('2d',{willReadFrequently:true});sc.drawImage(bitmap,0,0,256,256);const pixels=sc.getImageData(0,0,256,256),out=ctx.createImageData(256,256);const sx=(coords.x%factor)*256/factor,sy=(coords.y%factor)*256/factor,sw=256/factor,sh=256/factor;
-      for(let py=0;py<256;py++){const srcY=Math.min(255,Math.floor(sy+(py/256)*sh));for(let px=0;px<256;px++){const srcX=Math.min(255,Math.floor(sx+(px/256)*sw)),i=(srcY*256+srcX)*4,o=(py*256+px)*4;if(pixels.data[i+3]===0)continue;const elev=pixels.data[i]*256+pixels.data[i+1]+pixels.data[i+2]/256-32768;let c;if(elev<50)c=[40,120,200];else if(elev<100)c=[54,166,107];else if(elev<150)c=[229,207,54];else if(elev<200)c=[239,139,44];else c=[217,54,54];out.data[o]=c[0];out.data[o+1]=c[1];out.data[o+2]=c[2];out.data[o+3]=145;}}ctx.putImageData(out,0,0);done(null,canvas);}catch(err){done(err,canvas)}};
-    let pending=elevationTileCache.get(key);if(!pending){pending=fetch(`https://s3.amazonaws.com/elevation-tiles-prod/terrarium/${z}/${x}/${y}.png`).then(r=>{if(!r.ok)throw Error('Elevation tile unavailable');return r.blob()}).then(blob=>createImageBitmap(blob));elevationTileCache.set(key,pending);if(elevationTileCache.size>96)elevationTileCache.delete(elevationTileCache.keys().next().value);}
-    pending.then(bitmap=>{paint(bitmap);}).catch(err=>done(err,canvas));return canvas;
+    const paint=(bitmap)=>{try{const source=document.createElement('canvas');source.width=256;source.height=256;const sc=source.getContext('2d',{willReadFrequently:true});if(!sc)throw Error('Elevation tile canvas is unavailable');sc.drawImage(bitmap,0,0,256,256);const pixels=sc.getImageData(0,0,256,256),out=ctx.createImageData(256,256),sx=(coords.x%factor)*256/factor,sy=(coords.y%factor)*256/factor,sw=256/factor,sh=256/factor;
+      for(let py=0;py<256;py++){const srcY=Math.min(255,Math.floor(sy+(py/256)*sh));for(let px=0;px<256;px++){const srcX=Math.min(255,Math.floor(sx+(px/256)*sw)),i=(srcY*256+srcX)*4,o=(py*256+px)*4;if(pixels.data[i+3]===0)continue;const elev=terrariumElevation(pixels.data[i],pixels.data[i+1],pixels.data[i+2]),c=elevationBandColor(elev);out.data[o]=c[0];out.data[o+1]=c[1];out.data[o+2]=c[2];out.data[o+3]=220;}}ctx.putImageData(out,0,0);done(null,canvas);}catch(err){done(err,canvas)}};
+    let pending=elevationTileCache.get(key);if(!pending){pending=fetch(`https://s3.amazonaws.com/elevation-tiles-prod/terrarium/${z}/${x}/${y}.png`).then(r=>{if(!r.ok)throw Error('Elevation tile unavailable');return r.blob()}).then(blob=>{if(typeof createImageBitmap==='function')return createImageBitmap(blob);return new Promise((resolve,reject)=>{const image=new Image(),url=URL.createObjectURL(blob);image.onload=()=>{URL.revokeObjectURL(url);resolve(image)};image.onerror=()=>{URL.revokeObjectURL(url);reject(Error('Elevation image could not be decoded'))};image.src=url})});elevationTileCache.set(key,pending);if(elevationTileCache.size>96)elevationTileCache.delete(elevationTileCache.keys().next().value);}
+    pending.then(bitmap=>{paint(bitmap);}).catch(err=>{if(elevationTileCache.get(key)===pending)elevationTileCache.delete(key);done(err,canvas)});return canvas;
   }
 });
-const elevationBandLayer=new elevationBands({maxZoom:19,opacity:.58});
-function updateElevationBandLayer(){const active=$('maptype').value==='topo';if(active){if(map.hasLayer(topo))map.removeLayer(topo);if(!map.hasLayer(street))street.addTo(map);if(!map.hasLayer(elevationBandLayer))elevationBandLayer.addTo(map);$('elevationBandLegend').hidden=false;}else{if(map.hasLayer(elevationBandLayer))map.removeLayer(elevationBandLayer);$('elevationBandLegend').hidden=true;}}
+const elevationBandLayer=new elevationBands({maxZoom:19,opacity:.92});
+let elevationBandTilesLoaded=0,elevationBandTilesFailed=0;
+function setElevationBandStatus(message){const status=$('elevationBandStatus');if(status)status.textContent=message;}
+elevationBandLayer.on('loading',()=>{elevationBandTilesLoaded=0;elevationBandTilesFailed=0;if(!$('elevationBandControl').hidden)setElevationBandStatus('Loading elevation tiles for this map view…');});
+elevationBandLayer.on('tileload',()=>{elevationBandTilesLoaded++;});
+elevationBandLayer.on('tileerror',()=>{elevationBandTilesFailed++;setElevationBandStatus('Some elevation tiles could not load. Check the connection, then switch to Road map and back to retry.');});
+elevationBandLayer.on('load',()=>{if($('elevationBandControl').hidden)return;if(elevationBandTilesFailed)setElevationBandStatus(`${elevationBandTilesLoaded} elevation tiles loaded; ${elevationBandTilesFailed} failed. Some colour areas may be missing. Switch maps to retry.`);else if(elevationBandTilesLoaded)setElevationBandStatus(`Elevation colours loaded for this view (${elevationBandTilesLoaded} tiles). Tap the map to inspect a point.`);else setElevationBandStatus('No elevation tiles were returned for this view. Check the connection and try again.');});
+function updateElevationBandLayer(){
+  const selectedType=$('maptype').value,active=selectedType==='topo';
+  [street,topo,sat,elevationBandLayer].forEach(layer=>{if(map.hasLayer(layer))map.removeLayer(layer)});
+  if(active){$('elevationBandControl').hidden=false;$('elevationLegendGroup').hidden=false;setElevationBandStatus('Requesting coloured elevation tiles…');street.addTo(map);elevationBandLayer.addTo(map);}
+  else{ $('elevationBandControl').hidden=true;$('elevationLegendGroup').hidden=true;(selectedType==='sat'?sat:street).addTo(map); }
+}
 
 const sat=L.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}',{maxZoom:19,attribution:'<a href="https://www.esri.com/" target="_blank" rel="noopener">Imagery © Esri</a>'});
 map.createPane('satelliteLabelsPane');map.getPane('satelliteLabelsPane').style.zIndex='450';map.getPane('satelliteLabelsPane').style.pointerEvents='none';
@@ -586,7 +615,7 @@ $('cancelBoundary').onclick=cancelBoundaryDrawing;
 $('finishBoundary').onclick=()=>{if(mode!=='boundary'||!boundaryCanFinish(boundaryPoints)){$('boundaryStatus').textContent='Add at least 3 points before finishing.';return}savedBoundary=boundaryPoints.map(p=>[p.lat,p.lng]);localStorage.setItem('fieldtrack-boundary',JSON.stringify(savedBoundary));if(boundaryPreview)map.removeLayer(boundaryPreview);boundaryPreview=null;boundaryPoints=[];mode='pin';refreshBoundaryPreview();$('startBoundary').classList.remove('active');renderBoundary()};
 $('fitBoundary').onclick=()=>{if(!fitSavedBoundary())$('boundaryStatus').textContent='No valid saved boundary is available to zoom to.'};
 $('clearBoundary').onclick=()=>{if(confirm('Clear the saved property boundary from this device?')){savedBoundary=null;localStorage.removeItem('fieldtrack-boundary');if(boundaryLayer)map.removeLayer(boundaryLayer);boundaryLayer=null;updateBoundaryFitControl();boundaryPoints=[];mode='pin';refreshBoundaryPreview();if(typeof syncMapLibreOverlays==='function')syncMapLibreOverlays();$('boundaryStatus').textContent='No property boundary drawn yet.';$('startBoundary').classList.remove('active')}};
-$('maptype').addEventListener('change',e=>{[street,topo,sat,elevationBandLayer].forEach(l=>{if(map.hasLayer(l))map.removeLayer(l)});if(e.target.value==='topo'){street.addTo(map);elevationBandLayer.addTo(map);$('elevationBandLegend').hidden=false}else{({street,sat}[e.target.value]).addTo(map);$('elevationBandLegend').hidden=true}updateSatelliteLabels()});
+$('maptype').addEventListener('change',()=>{updateElevationBandLayer();updateSatelliteLabels()});
 $('measureArea').onclick=()=>{cancelBoundaryDrawing();cancelAreaMeasurement();mode='area';areaPoints=[];if(areaPreview)map.removeLayer(areaPreview);areaPreview=null;if(measuredAreaLayer)map.removeLayer(measuredAreaLayer);measuredAreaLayer=null;refreshAreaPreview();$('measureArea').classList.add('active');$('measure').classList.remove('active');$('addPin').classList.remove('active');$('startBoundary').classList.remove('active');$('areaStatus').textContent='Tap around the area edge. Add at least 3 points, then finish.'};
 $('undoArea').onclick=undoAreaPoint;
 $('cancelArea').onclick=cancelAreaMeasurement;

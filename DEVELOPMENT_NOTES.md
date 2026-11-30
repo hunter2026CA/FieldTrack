@@ -300,3 +300,31 @@ Remaining data limitation: the AWS/Tilezen Terrarium DEM is a broad-scale elevat
 - The terrain overlay uses cached source tiles and a bounded 96-tile in-memory cache. Elevation sampling and map tiles still require internet; this is not an offline elevation dataset. Accuracy depends on the source DEM resolution and should be treated as an estimate, not survey-grade data.
 - Added `test_elevation_color_inspection.cjs` covering tile source/decoding, five ordered bands, legend, topographic activation, tap marker, elevation readout, and stale-request protection.
 - Validation: inline JavaScript syntax check passed; all existing `test_*.cjs` scripts passed; all 8 new elevation regression checks passed. Real-device rendering and AWS tile CORS/network behavior still require iPhone testing.
+
+## 2026-11-30 — v14.4.2 elevation-colour visibility candidate
+
+The user reported that the hosted v14.4.1 screen showed no visible elevation colour change. The available v14.4.1 package did contain an elevation-band implementation, but the first candidate had a relatively faint combined overlay, placed its colour key only in the Map & terrain controls, and did not show whether tile requests were succeeding. This follow-up makes the state visible and the failure diagnosable.
+
+Changes in this candidate:
+- Renamed the 2D selector option from “Topographic contours” to “Elevation colour bands” so it no longer suggests that the old contour-circle raster is still being selected.
+- Increased the colour tile opacity from 0.58 to 0.92 and the per-pixel alpha from 145 to 220, while keeping the road map underneath for orientation.
+- Added the five matching colour/range rows to the main Map legend: blue 0–50 m, green 50–100 m, yellow 100–150 m, orange 150–200 m, red 200 m+.
+- The main legend entries and elevation status panel appear only while the elevation-colour layer is selected.
+- Added live tile-loading, successful-tile, and failed-tile status messages. A failed Terrarium request is removed from the in-memory cache so switching away and back can retry it instead of reusing a permanently rejected promise.
+- Added a fallback image decoder for browsers without `createImageBitmap` and explicit handling for unavailable canvas contexts.
+- Extracted the Terrarium RGB conversion and five-band classifier into small functions so the tests can exercise the actual code and verify exact threshold boundaries and colour-to-legend matches.
+- Preserved the tap-to-drop elevation marker and estimated elevation readout, with stale-request protection.
+
+Verification performed in this workspace:
+- All 16 `test_*.cjs` scripts passed `node --check` and execution.
+- Extracted the complete inline application JavaScript and passed `node --check`.
+- The elevation test exercised the actual Terrarium decoder at 0 m and 50 m, all five band thresholds, exact CSS legend colours/ranges, layer activation, tile failure/retry wiring, tap marker/readout, and unique DOM IDs.
+- Existing regression checks passed for 3D terrain, map-first navigation, Crown Land styling, boundaries, GPS route recovery, pins, speedometer, wind compass, weather, and 7-day forecast.
+
+Limits and delivery blocker:
+- These are local automated/static checks. This workspace has no `.git` directory, configured remote, or authenticated GitHub connector. The package has not been uploaded, committed, or deployed to `hunter2026CA/FieldTrack`; therefore it cannot yet change the live GitHub Pages app.
+- No live browser/iPhone render or AWS tile request was possible here. The in-app status message is specifically intended to reveal whether the next hosted test is receiving tiles or failing to fetch/decode them.
+- The colour bands use broad-scale AWS/Tilezen terrain tiles, not property-scale LiDAR. Point elevation remains an online estimate and is not survey-grade. Offline terrain tiles are not included in this candidate.
+- AWS's published Terrarium encoding formula matches the decoder used here: `(R × 256) + G + (B / 256) − 32768`. Reference: https://builder.aws.com/content/3KXNRgty67OBCbbPgNp0q9bdo8I8/3d-terrain-mapping-and-multi-hazard-simulation-using-aws-terrain-tiles
+
+Smallest next action: upload the contents of `FieldTrack-v14.4.2-elevation-colour-fix.zip` to the repository root, replacing `index.html`, and commit. Then open Land → Map & terrain → Elevation colour bands and read the new tile status before judging the colour rendering.
