@@ -5,7 +5,7 @@ const ids = new Set([...html.matchAll(/\bid="([^"]+)"/g)].map(m => m[1]));
 const checks = [
   ['map-first viewport shell', /main\{position:relative;display:block;flex:1;min-height:0;height:auto;padding-bottom:66px\}/],
   ['map fills the viewport', /#map\{position:absolute;inset:0;width:100%;height:100%;min-height:0;z-index:1\}/],
-  ['fixed six-item bottom navigation including Harvest', /class="ft-nav"[\s\S]*data-tab="map"[\s\S]*data-tab="stands"[\s\S]*data-tab="tracking"[\s\S]*data-tab="weather"[\s\S]*data-tab="land"[\s\S]*data-tab="harvest"/],
+  ['fixed five-item bottom navigation', /class="ft-nav"[\s\S]*data-tab="map"[\s\S]*data-tab="stands"[\s\S]*data-tab="tracking"[\s\S]*data-tab="weather"[\s\S]*data-tab="land"/],
   ['map is the default active tab', /data-tab="map" aria-current="page"/],
   ['official Nova Scotia Crown Land service', /PLANCrownLandsWM84V1\/MapServer/],
   ['Crown Land toggle available from map and land panel', /id="toggleCrown"[\s\S]*id="quickCrown"[\s\S]*function toggleCrownLayer\(\)/],
