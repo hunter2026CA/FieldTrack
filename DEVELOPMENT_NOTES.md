@@ -1,7 +1,7 @@
 # FieldTrack — build notes
 
-**Build checked:** 2026-11-22  
-**Current artifact:** `index.html` / `FieldTrack_Interactive_Prototype_v10.html`
+**Build checked:** 2026-12-01  
+**Current artifact in this workspace:** `index.html` / v14.4.1 close-zoom candidate (not yet verified on the live GitHub Pages site; hosted checkpoint must be confirmed separately)
 
 ## Scope kept
 
@@ -236,3 +236,114 @@ The private GitHub repository is user-controlled and no authenticated GitHub con
 - Extracted inline application JavaScript passed `node --check` (49,047 characters). All 15 test scripts passed `node --check` and execution, including the Crown Land style/legend checks, all GPS and saved-location regressions, speedometer units, map-first navigation, boundary tools, weather/compass, area measurement, and 24-hour wind forecast missing-value handling.
 - The Geocortex catalogue for the official Nova Scotia service reports `Supports Dynamic Layers: True` and server version 11.5. Esri Leaflet documents the `dynamicLayers` option and `setDynamicLayers` method as the supported way to override service symbology.
 - This is not yet a live server/device verification. The user must upload and commit the package, then confirm the hosted overlay colour. The workspace still has no authenticated GitHub connection or configured remote.
+
+
+## v14.3.1 verification hardening and map-view spike — 2026-11-27
+
+- Added `test_wind_forecast_race_v14_3.cjs`. It deliberately resolves two forecast requests out of order and verifies that the latest selected map point remains displayed; it also verifies that a late failure from an older request cannot replace a newer successful forecast.
+- Added `MAP_VIEWS_TECHNICAL_SPIKE.md` after inspecting the current map implementation. The current app is Leaflet-based 2D raster mapping with point elevation lookup, not a 3D terrain map. The note evaluates MapLibre GL JS `raster-dem`/`setTerrain` as the first 3D proof-of-concept candidate and records provider/attribution/cost and Crown Land overlay migration checks.
+- 4D remains undefined. A time dimension is documented only as a possible GIS interpretation, not an agreed feature definition. No 3D/4D engine or UI was added in this run.
+- Validation: see the run summary for the full regression suite and extracted application JavaScript syntax check. These remain static/mock checks, not live iPhone, map-provider, or deployed-site verification.
+- GitHub upload/commit/deployment was not performed because this workspace has no authenticated GitHub connection or configured remote.
+
+
+## v14.3.1 in-app 3D terrain preview — 2026-11-28
+
+- Added MapLibre GL JS as an alternate map renderer in the main app, with 2D Leaflet still the default. The new toolbar/panel controls switch between 2D and 3D satellite terrain.
+- Configured Esri World Imagery as the 3D raster basemap and AWS Open Data Mapzen/Tilezen Terrarium as the raster-DEM terrain source. Added true `setTerrain()` relief, pitch/rotation navigation, hillshade, and user-selectable relief exaggeration.
+- Added MapLibre GeoJSON layers that mirror saved pins, saved property boundary, segmented GPS route, current GPS marker, in-progress boundary/area drawing, distance/area measurements, imported GeoJSON and user-loaded ownership features. 3D map clicks are sent through the existing Leaflet click handler to keep one local data model.
+- Added a MapServer export-image raster source for the blue Crown Land renderer in 3D, plus explicit error reporting. This endpoint has not been tested live; Crown Land parity is not yet verified.
+- Added WebGL/library checks and fallback to 2D if the 3D engine or DEM fails. Camera center/zoom are preserved when returning to 2D.
+- Researched terrain resolution: AWS/Tilezen Canada data is a broad-scale DEM with nominal ~30 m source resolution around zoom 12; high zoom can be oversampled. Nova Scotia's Elevation Explorer lists higher-detail LiDAR-derived DEM/DSM/hillshade downloads in some areas, including historical South West NS and Shelburne/Queens coverage. Exact property-level coverage and a browser tile service remain to be established.
+- Added `test_3d_terrain_integration.cjs` for static wiring, DOM uniqueness, overlay synchronization hooks, camera/fallback and inline syntax. All 19 test scripts passed both `node --check` and execution; these checks do not prove live tile delivery or iPhone behavior.
+- No authenticated GitHub remote is configured and container DNS/network access was unavailable. No upload, commit, deployment, or live service check was performed. Keep this labelled v14.3.1 preview; do not call it v14.4 yet.
+
+## 2026-11-28 performance follow-up — hidden 3D overlay sync
+
+- User reported that the app feels laggy after the 3D terrain preview was added.
+- Inspection found that `syncMapLibreOverlays()` continued rebuilding all MapLibre GeoJSON sources whenever GPS fixes, pins, boundaries, or measurement shapes changed, even after switching back to the hidden 2D Leaflet map. GPS updates could therefore trigger unnecessary GeoJSON conversion and WebGL source updates in the background.
+- Changed the synchronization function in `index.html` and its extracted `app-inline.js` mirror to return immediately unless 3D mode is active. Switching into 3D already performs a full overlay sync, so the visible 3D map catches up when needed.
+- This is a targeted reduction in background work; it does not remove the cost of rendering live 3D terrain while 3D is selected. Needs an iPhone before/after feel test.
+
+## 3D terrain performance pass — 2026-11-28
+
+User reported that 3D terrain is slow/choppy while using FieldTrack on iPhone. Applied a conservative rendering profile in the main `index.html`:
+
+- Lowered the Terrarium DEM source maximum zoom from 15 to 12 to reduce high-detail elevation tile work (higher zoom levels now overzoom available DEM tiles).
+- Changed the default terrain exaggeration from 1.35× to natural 1.0×; stronger relief remains user-selectable.
+- Disabled hillshade by default; users can still enable it manually. Hillshade was an additional terrain-processing pass on the same DEM.
+- Reduced initial camera pitch from 58° to 45° and max pitch from 82° to 70°.
+- Set MapLibre's tile cache cap to 40 tiles to limit memory pressure on mobile devices.
+- Kept the 2D map, satellite imagery, Crown Land overlay, and saved hunting overlays in place.
+
+Verification: all 19 `test_*.cjs` scripts passed, including integrated 3D terrain wiring, inline script syntax, map layers, GPS, saved pins/boundaries, speedometer, weather and wind forecast tests. These are local automated/static checks; actual iPhone frame rate and heat/battery use still need the user's device test. The change is not committed or deployed by this workspace.
+
+
+## 2026-11-29 — 3D close-zoom resilience pass (v14.4.1 candidate)
+
+User-observed issue: the 3D map can show “Map not available” when zoomed very close; the 2D map remains available.
+
+Changes in this candidate:
+- Set the MapLibre map maximum zoom to 19, matching the advertised maximum zoom of the Esri imagery, road-label, and place-label sources and the existing 2D map ceiling. MapLibre's documented default map maximum is 22, so the 3D map previously allowed zoom levels beyond the imagery sources' declared maximum.
+- Keep the DEM source at maxzoom 12 and the 40-tile cache cap. This preserves the mobile performance change rather than blindly increasing elevation tile work. At zooms above the source maximum, MapLibre reuses source data at its maximum zoom; higher zoom does not create new elevation detail.
+- Change DEM tile-error handling: a missing/failed elevation tile now shows a clear warning while keeping 3D satellite imagery and hunting overlays active. It no longer forces the whole map back to 2D for an individual DEM tile error. The warning clears after zooming back to 12 or below.
+- Add a focused close-zoom regression test and extend the integrated 3D test.
+
+Verification performed in this workspace: Node syntax check and automated test scripts are run against the candidate package. These checks validate configuration and regression behavior only; they do not prove that Esri tiles cover every location/zoom or that the fix has been deployed to GitHub Pages or tested on the user's iPhone.
+
+Remaining data limitation: the AWS/Tilezen Terrarium DEM is a broad-scale elevation source. Zooming farther in can enlarge its existing elevation samples but cannot reveal property-scale LiDAR detail. High-resolution Nova Scotia LiDAR still needs a suitable tile endpoint and coverage/licensing check.
+
+## Elevation bands and tap-to-inspect update (working candidate)
+- Replaced the old topographic raster-circle presentation in the Topographic map selection with a transparent, color-coded elevation overlay generated from AWS Terrain Tiles (Terrarium RGB elevation encoding).
+- Elevation bands are currently fixed to metre ranges: blue 0–50 m, green 50–100 m, yellow 100–150 m, orange 150–200 m, and red 200 m+. This makes the highest areas red and progressively lower areas blue. The on-screen legend explains the bands.
+- Tapping the map in normal map mode now drops a visible elevation marker, fetches the estimated elevation for that exact coordinate, and displays both elevation and coordinates. Older asynchronous responses are ignored so a slow earlier request cannot overwrite a newer point.
+- The terrain overlay uses cached source tiles and a bounded 96-tile in-memory cache. Elevation sampling and map tiles still require internet; this is not an offline elevation dataset. Accuracy depends on the source DEM resolution and should be treated as an estimate, not survey-grade data.
+- Added `test_elevation_color_inspection.cjs` covering tile source/decoding, five ordered bands, legend, topographic activation, tap marker, elevation readout, and stale-request protection.
+- Validation: inline JavaScript syntax check passed; all existing `test_*.cjs` scripts passed; all 8 new elevation regression checks passed. Real-device rendering and AWS tile CORS/network behavior still require iPhone testing.
+
+## 2026-11-30 — v14.4.2 elevation-colour visibility candidate
+
+The user reported that the hosted v14.4.1 screen showed no visible elevation colour change. The available v14.4.1 package did contain an elevation-band implementation, but the first candidate had a relatively faint combined overlay, placed its colour key only in the Map & terrain controls, and did not show whether tile requests were succeeding. This follow-up makes the state visible and the failure diagnosable.
+
+Changes in this candidate:
+- Renamed the 2D selector option from “Topographic contours” to “Elevation colour bands” so it no longer suggests that the old contour-circle raster is still being selected.
+- Increased the colour tile opacity from 0.58 to 0.92 and the per-pixel alpha from 145 to 220, while keeping the road map underneath for orientation.
+- Added the five matching colour/range rows to the main Map legend: blue 0–50 m, green 50–100 m, yellow 100–150 m, orange 150–200 m, red 200 m+.
+- The main legend entries and elevation status panel appear only while the elevation-colour layer is selected.
+- Added live tile-loading, successful-tile, and failed-tile status messages. A failed Terrarium request is removed from the in-memory cache so switching away and back can retry it instead of reusing a permanently rejected promise.
+- Added a fallback image decoder for browsers without `createImageBitmap` and explicit handling for unavailable canvas contexts.
+- Extracted the Terrarium RGB conversion and five-band classifier into small functions so the tests can exercise the actual code and verify exact threshold boundaries and colour-to-legend matches.
+- Preserved the tap-to-drop elevation marker and estimated elevation readout, with stale-request protection.
+
+Verification performed in this workspace:
+- All 16 `test_*.cjs` scripts passed `node --check` and execution.
+- Extracted the complete inline application JavaScript and passed `node --check`.
+- The elevation test exercised the actual Terrarium decoder at 0 m and 50 m, all five band thresholds, exact CSS legend colours/ranges, layer activation, tile failure/retry wiring, tap marker/readout, and unique DOM IDs.
+- Existing regression checks passed for 3D terrain, map-first navigation, Crown Land styling, boundaries, GPS route recovery, pins, speedometer, wind compass, weather, and 7-day forecast.
+
+Limits and delivery blocker:
+- These are local automated/static checks. This workspace has no `.git` directory, configured remote, or authenticated GitHub connector. The package has not been uploaded, committed, or deployed to `hunter2026CA/FieldTrack`; therefore it cannot yet change the live GitHub Pages app.
+- No live browser/iPhone render or AWS tile request was possible here. The in-app status message is specifically intended to reveal whether the next hosted test is receiving tiles or failing to fetch/decode them.
+- The colour bands use broad-scale AWS/Tilezen terrain tiles, not property-scale LiDAR. Point elevation remains an online estimate and is not survey-grade. Offline terrain tiles are not included in this candidate.
+- AWS's published Terrarium encoding formula matches the decoder used here: `(R × 256) + G + (B / 256) − 32768`. Reference: https://builder.aws.com/content/3KXNRgty67OBCbbPgNp0q9bdo8I8/3d-terrain-mapping-and-multi-hazard-simulation-using-aws-terrain-tiles
+
+Smallest next action: upload the contents of `FieldTrack-v14.4.2-elevation-colour-fix.zip` to the repository root, replacing `index.html`, and commit. Then open Land → Map & terrain → Elevation colour bands and read the new tile status before judging the colour rendering.
+
+## 2026-12-01 — v14.4.3 targeted 3D overlay synchronization
+
+The user confirmed that v14.4.2's elevation colour bands are visible and working on their iPhone. The next priority is reducing avoidable work in the alternate 3D renderer without changing the 2D map or stored hunting data.
+
+Changes in this candidate:
+- Replaced unconditional rebuilding of all ten MapLibre GeoJSON sources with source-specific dirty flags for pins, saved boundary, GPS track, current location, boundary/area drafts, measured area, range line, imported shapes and loaded ownership features.
+- Batched source updates into one `requestAnimationFrame` callback. Multiple changes within one display frame now share one scheduled flush.
+- GPS location fixes update only the current-location source; route redraws update only the track source; pin, boundary, import and ownership actions update their own sources.
+- A full synchronization still runs when 3D sources are first created and whenever the user switches into 3D, so changes made while 2D is active are caught up before display.
+- Changes made while the 3D map is hidden remain queued and do not schedule hidden-renderer work.
+- Updated the measurement-line clear action to clear its 3D source as well.
+- Added `test_3d_overlay_sync_efficiency.cjs`, which executes the actual scheduler with mocked MapLibre sources and animation frames. It checks selective source updates, same-frame batching, full 3D handoff synchronization, and queuing while 2D is active.
+
+Verification performed: all 17 `test_*.cjs` scripts passed both `node --check` and execution. The new scheduler test executed the actual scheduling functions with mocked MapLibre sources and animation frames, verifying source-specific updates, same-frame batching, full 3D handoff sync, queued changes made in 2D, and feature-to-source routing. The complete inline application JavaScript passed syntax compilation and all 94 HTML IDs are unique. These checks cannot measure iPhone frame rate, GPU load, battery use, or real tile-network behaviour.
+
+Delivery limits: this workspace contains the v14.4.2 ZIP only; it has no `.git` directory, configured Git remote, or authenticated GitHub connection. v14.4.3 is a local candidate until the user uploads the package contents to the private `hunter2026CA/FieldTrack` repository and commits them. No deployment is claimed.
+
+Next device check: after publishing, compare 3D pan/rotate smoothness with GPS tracking off and on; then confirm pins, saved boundaries, and route lines remain visible after switching 2D → 3D. If terrain itself is still choppy, the remaining cost is likely DEM/WebGL rendering rather than repeated unrelated overlay updates and will require a separate device-focused tuning pass.
