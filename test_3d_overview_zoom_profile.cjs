@@ -1,0 +1,14 @@
+const fs = require('node:fs');
+const assert = require('node:assert/strict');
+const html = fs.readFileSync(new URL('./index.html', `file://${__filename}`), 'utf8');
+const inline = [...html.matchAll(/<script(?:\s[^>]*)?>([\s\S]*?)<\/script>/gi)].map(m => m[1]).filter(s => s.trim()).join('\n');
+assert.match(html, /Map-first prototype v14\.4\.5/);
+assert.match(inline, /const FIELDTRACK_OVERVIEW_ZOOM=7/);
+assert.match(inline, /const targetPitch=overview\?28:45/);
+assert.match(inline, /map3dMap\.on\('zoomend',\(\)=>\{apply3DZoomProfile\(true\)/);
+assert.match(inline, /zoom<=FIELDTRACK_OVERVIEW_ZOOM\?28:45/);
+assert.match(inline, /setTerrain\(\{source:'ft-dem',exaggeration:Number\(\$\('terrainRelief'\)\.value\)\|\|1\}\)/);
+assert.match(inline, /maxzoom:12/);
+assert.match(inline, /ft-road-labels-layer/);
+assert.match(inline, /ft-place-labels-layer/);
+console.log('PASS: low-zoom overview uses a shallower 28° camera; closer hunting zoom restores 45° perspective; DEM exaggeration and map layers remain intact.');

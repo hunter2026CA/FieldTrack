@@ -1,6 +1,6 @@
 # FieldTrack — build notes
 
-**Build checked:** 2026-11-29  
+**Build checked:** 2026-12-01  
 **Current artifact in this workspace:** `index.html` / v14.4.1 close-zoom candidate (not yet verified on the live GitHub Pages site; hosted checkpoint must be confirmed separately)
 
 ## Scope kept
@@ -328,3 +328,75 @@ Limits and delivery blocker:
 - AWS's published Terrarium encoding formula matches the decoder used here: `(R × 256) + G + (B / 256) − 32768`. Reference: https://builder.aws.com/content/3KXNRgty67OBCbbPgNp0q9bdo8I8/3d-terrain-mapping-and-multi-hazard-simulation-using-aws-terrain-tiles
 
 Smallest next action: upload the contents of `FieldTrack-v14.4.2-elevation-colour-fix.zip` to the repository root, replacing `index.html`, and commit. Then open Land → Map & terrain → Elevation colour bands and read the new tile status before judging the colour rendering.
+
+## 2026-12-01 — v14.4.3 targeted 3D overlay synchronization
+
+The user confirmed that v14.4.2's elevation colour bands are visible and working on their iPhone. The next priority is reducing avoidable work in the alternate 3D renderer without changing the 2D map or stored hunting data.
+
+Changes in this candidate:
+- Replaced unconditional rebuilding of all ten MapLibre GeoJSON sources with source-specific dirty flags for pins, saved boundary, GPS track, current location, boundary/area drafts, measured area, range line, imported shapes and loaded ownership features.
+- Batched source updates into one `requestAnimationFrame` callback. Multiple changes within one display frame now share one scheduled flush.
+- GPS location fixes update only the current-location source; route redraws update only the track source; pin, boundary, import and ownership actions update their own sources.
+- A full synchronization still runs when 3D sources are first created and whenever the user switches into 3D, so changes made while 2D is active are caught up before display.
+- Changes made while the 3D map is hidden remain queued and do not schedule hidden-renderer work.
+- Updated the measurement-line clear action to clear its 3D source as well.
+- Added `test_3d_overlay_sync_efficiency.cjs`, which executes the actual scheduler with mocked MapLibre sources and animation frames. It checks selective source updates, same-frame batching, full 3D handoff synchronization, and queuing while 2D is active.
+
+Verification performed: all 17 `test_*.cjs` scripts passed both `node --check` and execution. The new scheduler test executed the actual scheduling functions with mocked MapLibre sources and animation frames, verifying source-specific updates, same-frame batching, full 3D handoff sync, queued changes made in 2D, and feature-to-source routing. The complete inline application JavaScript passed syntax compilation and all 94 HTML IDs are unique. These checks cannot measure iPhone frame rate, GPU load, battery use, or real tile-network behaviour.
+
+Delivery limits: this workspace contains the v14.4.2 ZIP only; it has no `.git` directory, configured Git remote, or authenticated GitHub connection. v14.4.3 is a local candidate until the user uploads the package contents to the private `hunter2026CA/FieldTrack` repository and commits them. No deployment is claimed.
+
+Next device check: after publishing, compare 3D pan/rotate smoothness with GPS tracking off and on; then confirm pins, saved boundaries, and route lines remain visible after switching 2D → 3D. If terrain itself is still choppy, the remaining cost is likely DEM/WebGL rendering rather than repeated unrelated overlay updates and will require a separate device-focused tuning pass.
+
+## 2026-12-01 — Follow-up diagnosis after iPhone report
+
+User report: 3D terrain remains slightly choppy while moving around; hillshade was already off.
+
+Inspection of the v14.4.3 `index.html` confirms:
+- `hillshadeToggle` is unchecked by default and the `ft-hillshade-layer` starts with `visibility: 'none'`.
+- The 3D style still composites satellite imagery, a raster DEM terrain source, a raster road-label layer, a raster place-label layer, and (when enabled) a Crown Land raster layer.
+- The DEM source is limited to zoom 12; satellite and both label raster sources allow zoom 19.
+- The MapLibre map is configured with a 40-tile cache. This configuration alone does not identify the cause of device-side frame drops.
+
+Conclusion: hillshade is not the explanation for the reported lag. Remaining candidates include terrain mesh/rendering work, satellite/label raster tile loading, and device/browser GPU limits. No performance improvement is claimed from static inspection.
+
+Next diagnostic requested from user: determine whether the stutter is worse at close zoom or also occurs when zoomed out. This helps distinguish high-detail terrain/imagery workload from general map interaction/rendering overhead before changing map detail or removing labels.
+
+## 2026-12-01 — v14.4.4 adaptive 3D overview candidate
+
+User reported that 3D terrain is most choppy while zooming out, rather than at close hunting zoom. Based on the v14.4.3 source, the 3D renderer retains satellite, DEM terrain, road labels, place labels and optional Crown Land layers; hillshade was already disabled. Static inspection cannot identify actual device frame-time bottlenecks, so this candidate makes one conservative camera adjustment without removing map content or changing terrain resolution.
+
+Changes:
+- Added an adaptive 3D overview camera profile: at zoom 7 and below, pitch is reduced to 28°; above zoom 7, the normal 45° hunting perspective is restored.
+- The profile is applied on initial 3D map creation, when re-entering 3D, and after zoom gestures finish.
+- Preserved the DEM source/maxzoom, user-selected terrain exaggeration, satellite imagery, road/place labels, Crown Land layer, and all hunting overlays.
+- Bumped the app build label to v14.4.4.
+
+Verification:
+- Added `test_3d_overview_zoom_profile.cjs` to check the low-zoom and close-zoom pitch values, zoom-end application, preserved terrain exaggeration, DEM zoom cap, and label layers. Updated integration tests for the new build label and adaptive pitch.
+- All `test_*.cjs` scripts passed syntax checks and execution in this workspace.
+- Extracted inline application JavaScript passed `node --check`; all HTML IDs are unique.
+- These checks do not measure iPhone frame rate or prove that the adaptive pitch improves the user's device experience. The user must publish the candidate and compare zoom-out movement in Safari.
+
+Delivery: no authenticated GitHub connection or configured remote is available in this workspace. This is a local candidate, not deployed. Next step is user upload/commit, followed by a device test specifically zooming out through zoom 7 and back in.
+
+## 2026-12-01 — v14.4.5 map-first horizontal top controls
+
+User shared an iPhone screenshot showing the floating My location, Crown land, and 2D/3D mode buttons stacked vertically on the right side, covering a large portion of the map. The user approved moving these controls into a horizontal row across the top.
+
+Changes:
+- Moved the three floating map actions into one horizontal row spanning the top-right map area.
+- Reserved the left 64 px for MapLibre's zoom/compass control so the new row does not cover those controls in 3D.
+- Buttons share available width, use compact responsive text, and truncate rather than wrap on narrow phones.
+- Respected the iPhone top safe-area inset.
+- Moved the map-mode status message into a small pill below the row so it no longer takes a full button-sized column.
+- Preserved the existing control IDs and click handlers; no map action logic or hunting data was changed.
+- Bumped the app label to v14.4.5.
+
+Verification:
+- Added `test_top_map_controls_v14_4_5.cjs` for horizontal layout, safe-area spacing, reserved map-navigation space, status placement, and presence of all three existing controls.
+- Updated version-label expectations in the 3D overlay-sync and adaptive-overview regression tests.
+- Inline application JavaScript syntax check passed; all 94 HTML IDs remain unique.
+- All regression scripts are rerun as part of this package build. Actual iPhone appearance and touch-target comfort still require the user's device check.
+
+Delivery limitation: no GitHub authentication or configured remote exists in this workspace. This is a local candidate until the user uploads the package contents to the repository root and commits. The existing map controls' action wiring is retained unchanged.
