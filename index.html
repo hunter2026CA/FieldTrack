@@ -66,7 +66,7 @@ button{cursor:pointer;font-weight:650}button.primary{background:var(--accent);co
 </style>
 </head>
 <body>
-<header><div><div class="brand">FIELD<span>TRACK</span></div><div class="sub">GPS speed • Wind forecast • Pins • Boundaries • Area measurement</div></div><span class="badge">Map-first prototype v14.4.3 • responsive 3D overlays</span></header>
+<header><div><div class="brand">FIELD<span>TRACK</span></div><div class="sub">GPS speed • Wind forecast • Pins • Boundaries • Area measurement</div></div><span class="badge">Map-first prototype v14.4.2 • elevation colour bands</span></header>
 <main>
 <aside>
  <div class="card"><h3>Map & terrain</h3>
@@ -293,50 +293,27 @@ function coordinatesFromPoints(points){return (points||[]).map(point=>Array.isAr
 function featureCollectionFromLeaflet(layerGroup){
  const features=[];if(layerGroup&&typeof layerGroup.eachLayer==='function')layerGroup.eachLayer(layer=>{if(typeof layer.toGeoJSON==='function'){const data=layer.toGeoJSON();if(data&&data.type==='FeatureCollection')features.push(...data.features);else if(data&&data.type==='Feature')features.push(data)}});return {type:'FeatureCollection',features};
 }
-const mapLibreOverlayKeys=['pins','boundary','track','location','boundary-draft','area-draft','measured-area','measure-line','imported','ownership'];
-const mapLibreOverlayDirty=new Set();
-let mapLibreOverlaySyncFrame=0;
-function syncMapLibreOverlays(changed='all'){
- // Queue only the sources affected by a change and combine same-frame updates.
- // This keeps a live GPS fix from rebuilding pins, boundaries and imported data.
- const changes=Array.isArray(changed)?changed:[changed];
- if(changes.includes('all'))mapLibreOverlayKeys.forEach(key=>mapLibreOverlayDirty.add(key));
- else changes.forEach(key=>{if(mapLibreOverlayKeys.includes(key))mapLibreOverlayDirty.add(key)});
- // Keep dirty flags while 2D is visible; entering 3D schedules a complete sync.
- if(mapMode!=='3d'||!map3dMap||!map3dReady||mapLibreOverlaySyncFrame)return;
- mapLibreOverlaySyncFrame=requestAnimationFrame(flushMapLibreOverlaySync);
-}
-function flushMapLibreOverlaySync(){
- mapLibreOverlaySyncFrame=0;
+function syncMapLibreOverlays(){
+ // Avoid rebuilding MapLibre GeoJSON sources while the 3D canvas is hidden.
+ // The next switch into 3D calls this function and catches up in one batch.
  if(mapMode!=='3d'||!map3dMap||!map3dReady)return;
- const pending=new Set(mapLibreOverlayDirty);mapLibreOverlayDirty.clear();
  const set=(id,data)=>{const source=map3dMap.getSource(id);if(source)source.setData(data)};
- if(pending.has('pins'))set('ft-pins',{type:'FeatureCollection',features:pins.map(pin=>({type:'Feature',geometry:{type:'Point',coordinates:[pin.lng,pin.lat]},properties:{id:pin.id,name:pin.name||'',type:pin.type||'Waypoint',note:pin.note||''}}))});
- if(pending.has('boundary')){
-  const boundaryCoords=validBoundaryPoints(savedBoundary)?coordinatesFromPoints(savedBoundary):[];
-  if(boundaryCoords.length>=3){boundaryCoords.push(boundaryCoords[0]);set('ft-boundary',{type:'FeatureCollection',features:[{type:'Feature',geometry:{type:'Polygon',coordinates:[boundaryCoords]},properties:{name:'User-drawn property boundary'}}]})}else set('ft-boundary',emptyFeatureCollection());
- }
- if(pending.has('track')){
-  const trackFeatures=splitTrackSegments().filter(segment=>segment.length>1).map((segment,index)=>({type:'Feature',geometry:{type:'LineString',coordinates:coordinatesFromPoints(segment)},properties:{segment:index+1}}));
-  set('ft-track',{type:'FeatureCollection',features:trackFeatures});
- }
- if(pending.has('location')){
-  const location=locationMarker&&locationMarker.getLatLng?locationMarker.getLatLng():null;
-  set('ft-location',location?{type:'FeatureCollection',features:[{type:'Feature',geometry:{type:'Point',coordinates:[location.lng,location.lat]},properties:{name:'Current location'}}]}:emptyFeatureCollection());
- }
- if(pending.has('boundary-draft')){
-  const boundaryDraft=coordinatesFromPoints(boundaryPoints);
-  set('ft-boundary-draft',boundaryDraft.length>1?{type:'FeatureCollection',features:[{type:'Feature',geometry:{type:'LineString',coordinates:boundaryDraft},properties:{}}]}:emptyFeatureCollection());
- }
- if(pending.has('area-draft')){
-  const areaDraft=coordinatesFromPoints(areaPoints);
-  if(areaDraft.length>=3){const ring=areaDraft.slice();ring.push(ring[0]);set('ft-area-draft',{type:'FeatureCollection',features:[{type:'Feature',geometry:{type:'Polygon',coordinates:[ring]},properties:{}}]})}
-  else set('ft-area-draft',areaDraft.length>1?{type:'FeatureCollection',features:[{type:'Feature',geometry:{type:'LineString',coordinates:areaDraft},properties:{}}]}:emptyFeatureCollection());
- }
- if(pending.has('measured-area'))set('ft-measured-area',measuredAreaLayer&&measuredAreaLayer.toGeoJSON?{type:'FeatureCollection',features:[measuredAreaLayer.toGeoJSON()]}:emptyFeatureCollection());
- if(pending.has('measure-line'))set('ft-measure-line',measureLine&&measureLine.toGeoJSON?{type:'FeatureCollection',features:[measureLine.toGeoJSON()]}:emptyFeatureCollection());
- if(pending.has('imported'))set('ft-imported',featureCollectionFromLeaflet(importedLayer));
- if(pending.has('ownership'))set('ft-ownership',featureCollectionFromLeaflet(ownershipLayer));
+ set('ft-pins',{type:'FeatureCollection',features:pins.map(pin=>({type:'Feature',geometry:{type:'Point',coordinates:[pin.lng,pin.lat]},properties:{id:pin.id,name:pin.name||'',type:pin.type||'Waypoint',note:pin.note||''}}))});
+ const boundaryCoords=validBoundaryPoints(savedBoundary)?coordinatesFromPoints(savedBoundary):[];
+ if(boundaryCoords.length>=3){boundaryCoords.push(boundaryCoords[0]);set('ft-boundary',{type:'FeatureCollection',features:[{type:'Feature',geometry:{type:'Polygon',coordinates:[boundaryCoords]},properties:{name:'User-drawn property boundary'}}]})}else set('ft-boundary',emptyFeatureCollection());
+ const trackFeatures=splitTrackSegments().filter(segment=>segment.length>1).map((segment,index)=>({type:'Feature',geometry:{type:'LineString',coordinates:coordinatesFromPoints(segment)},properties:{segment:index+1}}));
+ set('ft-track',{type:'FeatureCollection',features:trackFeatures});
+ const location=locationMarker&&locationMarker.getLatLng?locationMarker.getLatLng():null;
+ set('ft-location',location?{type:'FeatureCollection',features:[{type:'Feature',geometry:{type:'Point',coordinates:[location.lng,location.lat]},properties:{name:'Current location'}}]}:emptyFeatureCollection());
+ const boundaryDraft=coordinatesFromPoints(boundaryPoints);
+ set('ft-boundary-draft',boundaryDraft.length>1?{type:'FeatureCollection',features:[{type:'Feature',geometry:{type:'LineString',coordinates:boundaryDraft},properties:{}}]}:emptyFeatureCollection());
+ const areaDraft=coordinatesFromPoints(areaPoints);
+ if(areaDraft.length>=3){const ring=areaDraft.slice();ring.push(ring[0]);set('ft-area-draft',{type:'FeatureCollection',features:[{type:'Feature',geometry:{type:'Polygon',coordinates:[ring]},properties:{}}]})}
+ else set('ft-area-draft',areaDraft.length>1?{type:'FeatureCollection',features:[{type:'Feature',geometry:{type:'LineString',coordinates:areaDraft},properties:{}}]}:emptyFeatureCollection());
+ set('ft-measured-area',measuredAreaLayer&&measuredAreaLayer.toGeoJSON?{type:'FeatureCollection',features:[measuredAreaLayer.toGeoJSON()]}:emptyFeatureCollection());
+ set('ft-measure-line',measureLine&&measureLine.toGeoJSON?{type:'FeatureCollection',features:[measureLine.toGeoJSON()]}:emptyFeatureCollection());
+ set('ft-imported',featureCollectionFromLeaflet(importedLayer));
+ set('ft-ownership',featureCollectionFromLeaflet(ownershipLayer));
 }
 function addMapLibreOverlaySources(){
  const addSource=(id)=>map3dMap.addSource(id,{type:'geojson',data:emptyFeatureCollection()});
@@ -454,7 +431,7 @@ function renderPinList(){
  }).join(''):'<p>No matching saved locations.</p>';
  if(matches.length>50)$('savedPinSummary').textContent+=` • showing first 50`;
 }
-function drawPins(){pinLayer.clearLayers();pins.forEach((p,i)=>{const marker=L.marker([p.lat,p.lng]).addTo(pinLayer);marker.__fieldTrackPinId=p.id;marker.bindPopup(`<b>${esc(p.name||p.type||'Waypoint')}</b><br><small>${esc(p.type||'Waypoint')}</small><br>${esc(p.note||'No note')}<br><small>${esc(p.time||'Date not recorded')}</small><br><button onclick="deletePin(${i})">Delete pin</button>`)});savePins();renderPinList();if(typeof syncMapLibreOverlays==='function')syncMapLibreOverlays('pins')}
+function drawPins(){pinLayer.clearLayers();pins.forEach((p,i)=>{const marker=L.marker([p.lat,p.lng]).addTo(pinLayer);marker.__fieldTrackPinId=p.id;marker.bindPopup(`<b>${esc(p.name||p.type||'Waypoint')}</b><br><small>${esc(p.type||'Waypoint')}</small><br>${esc(p.note||'No note')}<br><small>${esc(p.time||'Date not recorded')}</small><br><button onclick="deletePin(${i})">Delete pin</button>`)});savePins();renderPinList();if(typeof syncMapLibreOverlays==='function')syncMapLibreOverlays()}
 function editPinDetails(index){
  if(!Number.isInteger(index)||index<0||index>=pins.length)return false;
  const pin=pins[index],name=prompt('Location name (leave blank to use its type):',pin.name||'');if(name===null)return false;
@@ -472,7 +449,7 @@ $('savedPinList').addEventListener('click',e=>{const button=e.target.closest('bu
 function validBoundaryPoints(points){return Array.isArray(points)&&points.length>=3&&points.every(p=>Array.isArray(p)&&p.length>=2&&Number.isFinite(Number(p[0]))&&Number.isFinite(Number(p[1]))&&Math.abs(Number(p[0]))<=90&&Math.abs(Number(p[1]))<=180)}
 function updateBoundaryFitControl(){$('fitBoundary').disabled=!validBoundaryPoints(savedBoundary)}
 function fitSavedBoundary(){if(!validBoundaryPoints(savedBoundary))return false;const bounds=L.latLngBounds(savedBoundary.map(([lat,lng])=>[Number(lat),Number(lng)]));if(!bounds.isValid())return false;if(typeof fitFieldTrackBounds==='function')fitFieldTrackBounds(bounds,{padding:[36,36],maxZoom:17});else map.fitBounds(bounds,{padding:[36,36],maxZoom:17});return true}
-function renderBoundary(){if(boundaryLayer)map.removeLayer(boundaryLayer);boundaryLayer=null;updateBoundaryFitControl();if(validBoundaryPoints(savedBoundary)){boundaryLayer=L.polygon(savedBoundary,{color:'#a7d36b',weight:3,fillOpacity:.12}).addTo(map);$('boundaryStatus').textContent='Property boundary saved on this device ('+savedBoundary.length+' points). Verify it against an authoritative survey or land record.';}if(typeof syncMapLibreOverlays==='function')syncMapLibreOverlays('boundary')}
+function renderBoundary(){if(boundaryLayer)map.removeLayer(boundaryLayer);boundaryLayer=null;updateBoundaryFitControl();if(validBoundaryPoints(savedBoundary)){boundaryLayer=L.polygon(savedBoundary,{color:'#a7d36b',weight:3,fillOpacity:.12}).addTo(map);$('boundaryStatus').textContent='Property boundary saved on this device ('+savedBoundary.length+' points). Verify it against an authoritative survey or land record.';}if(typeof syncMapLibreOverlays==='function')syncMapLibreOverlays()}
 function boundaryCanFinish(points){return Array.isArray(points)&&points.length>=3}
 function refreshBoundaryPreview(){
  if(boundaryPreview)map.removeLayer(boundaryPreview);
@@ -481,7 +458,7 @@ function refreshBoundaryPreview(){
  else if(boundaryPoints.length>1)boundaryPreview=L.polyline(boundaryPoints,{color:'#a7d36b',weight:3,dashArray:'6 5'}).addTo(map);
  $('undoBoundary').disabled=boundaryPoints.length===0;
  $('cancelBoundary').disabled=mode!=='boundary';
- $('finishBoundary').disabled=!boundaryCanFinish(boundaryPoints);if(typeof syncMapLibreOverlays==='function')syncMapLibreOverlays('boundary-draft');
+ $('finishBoundary').disabled=!boundaryCanFinish(boundaryPoints);if(typeof syncMapLibreOverlays==='function')syncMapLibreOverlays();
 }
 function undoBoundaryPoint(){
  if(mode!=='boundary'||boundaryPoints.length===0)return false;
@@ -496,7 +473,7 @@ function cancelBoundaryDrawing(){
  return true;
 }
 renderBoundary();
-function refreshAreaPreview(){if(areaPreview)map.removeLayer(areaPreview);areaPreview=null;if(areaPoints.length===1)areaPreview=L.circleMarker(areaPoints[0],{radius:5,color:'#f3ca72'}).addTo(map);else if(areaPoints.length===2)areaPreview=L.polyline(areaPoints,{color:'#f3ca72',weight:3,dashArray:'6 5'}).addTo(map);else if(areaPoints.length>=3)areaPreview=L.polygon(areaPoints,{color:'#f3ca72',weight:2,fillColor:'#f3ca72',fillOpacity:.12,dashArray:'6 5'}).addTo(map);$('undoArea').disabled=areaPoints.length===0;$('finishArea').disabled=areaPoints.length<3;$('cancelArea').disabled=mode!=='area';if(typeof syncMapLibreOverlays==='function')syncMapLibreOverlays('area-draft')}
+function refreshAreaPreview(){if(areaPreview)map.removeLayer(areaPreview);areaPreview=null;if(areaPoints.length===1)areaPreview=L.circleMarker(areaPoints[0],{radius:5,color:'#f3ca72'}).addTo(map);else if(areaPoints.length===2)areaPreview=L.polyline(areaPoints,{color:'#f3ca72',weight:3,dashArray:'6 5'}).addTo(map);else if(areaPoints.length>=3)areaPreview=L.polygon(areaPoints,{color:'#f3ca72',weight:2,fillColor:'#f3ca72',fillOpacity:.12,dashArray:'6 5'}).addTo(map);$('undoArea').disabled=areaPoints.length===0;$('finishArea').disabled=areaPoints.length<3;$('cancelArea').disabled=mode!=='area';if(typeof syncMapLibreOverlays==='function')syncMapLibreOverlays()}
 function undoAreaPoint(){if(mode!=='area'||areaPoints.length===0)return false;areaPoints.pop();refreshAreaPreview();$('areaStatus').textContent=areaPoints.length?`${areaPoints.length} area points remain. Add at least ${Math.max(0,3-areaPoints.length)} more point(s) to finish.`:'Last area point removed.';return true;}
 function cancelAreaMeasurement(){if(mode!=='area')return false;areaPoints=[];if(areaPreview)map.removeLayer(areaPreview);areaPreview=null;mode='pin';refreshAreaPreview();$('measureArea').classList.remove('active');$('areaStatus').textContent='Area measurement cancelled.';return true;}
 // GPS track state is checkpointed as one recoverable session. v6 keeps interrupted route gaps separate.
@@ -529,7 +506,7 @@ function updateGpsSignal(accuracy,timestamp=latestGpsFixAt,state=null){
 function updateGpsOverlay(lat,lng,accuracy,label='Your current location'){
  const ll=[lat,lng];
  if(locationMarker){locationMarker.setLatLng(ll);if(locationMarker.setPopupContent)locationMarker.setPopupContent(label)}else locationMarker=L.circleMarker(ll,{radius:8,color:'#a7d36b',fillOpacity:.9}).addTo(map).bindPopup(label);
- if(Number.isFinite(accuracy)&&accuracy>0){if(accuracyCircle)accuracyCircle.setLatLng(ll).setRadius(Math.max(accuracy,5));else accuracyCircle=L.circle(ll,{radius:Math.max(accuracy,5),color:'#a7d36b',weight:1,fillOpacity:.06}).addTo(map)}if(typeof syncMapLibreOverlays==='function')syncMapLibreOverlays('location');
+ if(Number.isFinite(accuracy)&&accuracy>0){if(accuracyCircle)accuracyCircle.setLatLng(ll).setRadius(Math.max(accuracy,5));else accuracyCircle=L.circle(ll,{radius:Math.max(accuracy,5),color:'#a7d36b',weight:1,fillOpacity:.06}).addTo(map)}if(typeof syncMapLibreOverlays==='function')syncMapLibreOverlays();
 }
 function trackElapsedSeconds(){let seconds=0;splitTrackSegments().forEach(segment=>{for(let i=1;i<segment.length;i++){const dt=(Date.parse(segment[i].time)-Date.parse(segment[i-1].time))/1000;if(Number.isFinite(dt)&&dt>0&&dt<=300)seconds+=dt;}});return seconds;}
 function speedDisplay(mps){if(!Number.isFinite(mps))return '—';const units={kmh:{factor:3.6,label:'km/h'},mph:{factor:2.236936,label:'mph'},knots:{factor:1.943844,label:'knots'}};const unit=units[speedUnit]||units.kmh;return `${(mps*unit.factor).toFixed(1)} ${unit.label}`;}
@@ -543,7 +520,7 @@ function persistTrack(interrupted){
  const legacySaved=saveLocal('fieldtrack-track',trackPoints);
  return sessionSaved&&legacySaved;
 }
-function drawTrack(){trackLines.forEach(layer=>map.removeLayer(layer));trackLines=[];splitTrackSegments().filter(segment=>segment.length>1).forEach(segment=>{trackLines.push(L.polyline(segment.map(p=>[p.lat,p.lng]),{color:'#f3ca72',weight:4,opacity:.9}).addTo(map))});if(typeof syncMapLibreOverlays==='function')syncMapLibreOverlays('track')}
+function drawTrack(){trackLines.forEach(layer=>map.removeLayer(layer));trackLines=[];splitTrackSegments().filter(segment=>segment.length>1).forEach(segment=>{trackLines.push(L.polyline(segment.map(p=>[p.lat,p.lng]),{color:'#f3ca72',weight:4,opacity:.9}).addTo(map))});if(typeof syncMapLibreOverlays==='function')syncMapLibreOverlays()}
 function updateTrackStatus(message){$('trackStatus').textContent=message;}
 function stopGpsTrack(markInterrupted=false){
  const hadWatch=trackWatchId!==null;
@@ -637,16 +614,16 @@ $('undoBoundary').onclick=undoBoundaryPoint;
 $('cancelBoundary').onclick=cancelBoundaryDrawing;
 $('finishBoundary').onclick=()=>{if(mode!=='boundary'||!boundaryCanFinish(boundaryPoints)){$('boundaryStatus').textContent='Add at least 3 points before finishing.';return}savedBoundary=boundaryPoints.map(p=>[p.lat,p.lng]);localStorage.setItem('fieldtrack-boundary',JSON.stringify(savedBoundary));if(boundaryPreview)map.removeLayer(boundaryPreview);boundaryPreview=null;boundaryPoints=[];mode='pin';refreshBoundaryPreview();$('startBoundary').classList.remove('active');renderBoundary()};
 $('fitBoundary').onclick=()=>{if(!fitSavedBoundary())$('boundaryStatus').textContent='No valid saved boundary is available to zoom to.'};
-$('clearBoundary').onclick=()=>{if(confirm('Clear the saved property boundary from this device?')){savedBoundary=null;localStorage.removeItem('fieldtrack-boundary');if(boundaryLayer)map.removeLayer(boundaryLayer);boundaryLayer=null;updateBoundaryFitControl();boundaryPoints=[];mode='pin';refreshBoundaryPreview();if(typeof syncMapLibreOverlays==='function')syncMapLibreOverlays('boundary');$('boundaryStatus').textContent='No property boundary drawn yet.';$('startBoundary').classList.remove('active')}};
+$('clearBoundary').onclick=()=>{if(confirm('Clear the saved property boundary from this device?')){savedBoundary=null;localStorage.removeItem('fieldtrack-boundary');if(boundaryLayer)map.removeLayer(boundaryLayer);boundaryLayer=null;updateBoundaryFitControl();boundaryPoints=[];mode='pin';refreshBoundaryPreview();if(typeof syncMapLibreOverlays==='function')syncMapLibreOverlays();$('boundaryStatus').textContent='No property boundary drawn yet.';$('startBoundary').classList.remove('active')}};
 $('maptype').addEventListener('change',()=>{updateElevationBandLayer();updateSatelliteLabels()});
 $('measureArea').onclick=()=>{cancelBoundaryDrawing();cancelAreaMeasurement();mode='area';areaPoints=[];if(areaPreview)map.removeLayer(areaPreview);areaPreview=null;if(measuredAreaLayer)map.removeLayer(measuredAreaLayer);measuredAreaLayer=null;refreshAreaPreview();$('measureArea').classList.add('active');$('measure').classList.remove('active');$('addPin').classList.remove('active');$('startBoundary').classList.remove('active');$('areaStatus').textContent='Tap around the area edge. Add at least 3 points, then finish.'};
 $('undoArea').onclick=undoAreaPoint;
 $('cancelArea').onclick=cancelAreaMeasurement;
-$('finishArea').onclick=()=>{if(mode!=='area'||areaPoints.length<3){$('areaStatus').textContent='Add at least 3 points before finishing the area.';return}const points=areaPoints.slice(),m2=polygonAreaSquareMeters(points);if(areaPreview)map.removeLayer(areaPreview);areaPreview=null;if(measuredAreaLayer)map.removeLayer(measuredAreaLayer);measuredAreaLayer=L.polygon(points,{color:'#f3ca72',weight:2,fillColor:'#f3ca72',fillOpacity:.12,dashArray:'6 5'}).addTo(map);areaPoints=[];mode='pin';refreshAreaPreview();if(typeof syncMapLibreOverlays==='function')syncMapLibreOverlays('measured-area');$('measureArea').classList.remove('active');$('areaStatus').textContent=`Area: ${Math.round(m2).toLocaleString()} m² • ${(m2/10000).toFixed(2)} ha • ${(m2/4046.8564224).toFixed(2)} acres. Approximate map measurement.`};
+$('finishArea').onclick=()=>{if(mode!=='area'||areaPoints.length<3){$('areaStatus').textContent='Add at least 3 points before finishing the area.';return}const points=areaPoints.slice(),m2=polygonAreaSquareMeters(points);if(areaPreview)map.removeLayer(areaPreview);areaPreview=null;if(measuredAreaLayer)map.removeLayer(measuredAreaLayer);measuredAreaLayer=L.polygon(points,{color:'#f3ca72',weight:2,fillColor:'#f3ca72',fillOpacity:.12,dashArray:'6 5'}).addTo(map);areaPoints=[];mode='pin';refreshAreaPreview();if(typeof syncMapLibreOverlays==='function')syncMapLibreOverlays();$('measureArea').classList.remove('active');$('areaStatus').textContent=`Area: ${Math.round(m2).toLocaleString()} m² • ${(m2/10000).toFixed(2)} ha • ${(m2/4046.8564224).toFixed(2)} acres. Approximate map measurement.`};
 $('addPin').onclick=()=>{cancelBoundaryDrawing();cancelAreaMeasurement();mode='pin';$('addPin').classList.add('active');$('measure').classList.remove('active');$('coords').textContent='Tap the map where you want to place the pin.'};
-$('measure').onclick=()=>{cancelBoundaryDrawing();cancelAreaMeasurement();mode='measure';firstMeasure=null;$('measure').classList.add('active');$('addPin').classList.remove('active');$('rangeText').textContent='Tap your start point, then end point.';if(measureLine){map.removeLayer(measureLine);measureLine=null;if(typeof syncMapLibreOverlays==='function')syncMapLibreOverlays('measure-line')}};
-$('locate').onclick=()=>{if(!navigator.geolocation){$('weatherText').textContent='Location is not supported by this browser.';return}navigator.geolocation.getCurrentPosition(pos=>{const ll=[pos.coords.latitude,pos.coords.longitude];setFieldTrackView(ll,16);if(locationMarker)map.removeLayer(locationMarker);locationMarker=L.circleMarker(ll,{radius:8,color:'#a7d36b',fillOpacity:.8}).addTo(map).bindPopup('Your current location');if(typeof syncMapLibreOverlays==='function')syncMapLibreOverlays('location');loadWeather(ll[0],ll[1]);inspectElevation(ll[0],ll[1]);},()=>{$('weatherText').textContent='Location permission denied or unavailable. Tap the map to choose a location.'},{enableHighAccuracy:true,timeout:12000})};
-map.on('click',e=>{const ll=e.latlng;if(mode==='boundary'){boundaryPoints.push(ll);refreshBoundaryPreview();$('boundaryStatus').textContent=boundaryPoints.length+' boundary points added. '+(boundaryCanFinish(boundaryPoints)?'You can finish the boundary now, or undo/cancel.':'Add at least '+(3-boundaryPoints.length)+' more point(s) to finish.')}else if(mode==='area'){areaPoints.push(ll);refreshAreaPreview();$('areaStatus').textContent=areaPoints.length+' area points added. '+(areaPoints.length>=3?'You can finish the area now, or undo/cancel.':'Add at least '+(3-areaPoints.length)+' more point(s) to finish.')}else if(mode==='measure'){if(!firstMeasure){firstMeasure=ll;$('rangeText').textContent='Start point set. Tap the end point.';L.circleMarker(ll,{radius:5,color:'#f3ca72'}).addTo(map)}else{if(measureLine)map.removeLayer(measureLine);measureLine=L.polyline([firstMeasure,ll],{color:'#f3ca72',weight:4,dashArray:'7 6'}).addTo(map);const m=distance(firstMeasure,ll),b=bearing(firstMeasure,ll);$('rangeText').textContent=`${nice(metersToYards(m))} yd (${nice(m)} m) • bearing ${Math.round(b)}° ${cardinal(b)}`;firstMeasure=null;mode='pin';$('measure').classList.remove('active');if(typeof syncMapLibreOverlays==='function')syncMapLibreOverlays('measure-line')}}else if($('addPin').classList.contains('active')){const pin=normalizePin({id:makePinId(),lat:ll.lat,lng:ll.lng,name:$('pinName').value,type:$('pinType').value,note:$('pinNote').value,time:new Date().toISOString()});if(pin)pins.push(pin);drawPins();$('pinName').value='';$('pinNote').value='';$('addPin').classList.remove('active');L.popup().setLatLng(ll).setContent('Pin saved.').openOn(map)}else{selected=ll;$('coords').textContent=`${ll.lat.toFixed(6)}, ${ll.lng.toFixed(6)} • loading elevation…`;loadWeather(ll.lat,ll.lng);inspectElevation(ll.lat,ll.lng)}});
+$('measure').onclick=()=>{cancelBoundaryDrawing();cancelAreaMeasurement();mode='measure';firstMeasure=null;$('measure').classList.add('active');$('addPin').classList.remove('active');$('rangeText').textContent='Tap your start point, then end point.';if(measureLine){map.removeLayer(measureLine);measureLine=null}};
+$('locate').onclick=()=>{if(!navigator.geolocation){$('weatherText').textContent='Location is not supported by this browser.';return}navigator.geolocation.getCurrentPosition(pos=>{const ll=[pos.coords.latitude,pos.coords.longitude];setFieldTrackView(ll,16);if(locationMarker)map.removeLayer(locationMarker);locationMarker=L.circleMarker(ll,{radius:8,color:'#a7d36b',fillOpacity:.8}).addTo(map).bindPopup('Your current location');if(typeof syncMapLibreOverlays==='function')syncMapLibreOverlays();loadWeather(ll[0],ll[1]);inspectElevation(ll[0],ll[1]);},()=>{$('weatherText').textContent='Location permission denied or unavailable. Tap the map to choose a location.'},{enableHighAccuracy:true,timeout:12000})};
+map.on('click',e=>{const ll=e.latlng;if(mode==='boundary'){boundaryPoints.push(ll);refreshBoundaryPreview();$('boundaryStatus').textContent=boundaryPoints.length+' boundary points added. '+(boundaryCanFinish(boundaryPoints)?'You can finish the boundary now, or undo/cancel.':'Add at least '+(3-boundaryPoints.length)+' more point(s) to finish.')}else if(mode==='area'){areaPoints.push(ll);refreshAreaPreview();$('areaStatus').textContent=areaPoints.length+' area points added. '+(areaPoints.length>=3?'You can finish the area now, or undo/cancel.':'Add at least '+(3-areaPoints.length)+' more point(s) to finish.')}else if(mode==='measure'){if(!firstMeasure){firstMeasure=ll;$('rangeText').textContent='Start point set. Tap the end point.';L.circleMarker(ll,{radius:5,color:'#f3ca72'}).addTo(map)}else{if(measureLine)map.removeLayer(measureLine);measureLine=L.polyline([firstMeasure,ll],{color:'#f3ca72',weight:4,dashArray:'7 6'}).addTo(map);const m=distance(firstMeasure,ll),b=bearing(firstMeasure,ll);$('rangeText').textContent=`${nice(metersToYards(m))} yd (${nice(m)} m) • bearing ${Math.round(b)}° ${cardinal(b)}`;firstMeasure=null;mode='pin';$('measure').classList.remove('active');if(typeof syncMapLibreOverlays==='function')syncMapLibreOverlays()}}else if($('addPin').classList.contains('active')){const pin=normalizePin({id:makePinId(),lat:ll.lat,lng:ll.lng,name:$('pinName').value,type:$('pinType').value,note:$('pinNote').value,time:new Date().toISOString()});if(pin)pins.push(pin);drawPins();$('pinName').value='';$('pinNote').value='';$('addPin').classList.remove('active');L.popup().setLatLng(ll).setContent('Pin saved.').openOn(map)}else{selected=ll;$('coords').textContent=`${ll.lat.toFixed(6)}, ${ll.lng.toFixed(6)} • loading elevation…`;loadWeather(ll.lat,ll.lng);inspectElevation(ll.lat,ll.lng)}});
 let lastWeatherLocation=null,windForecastRequest=0;
 async function loadWeather(lat,lon){lastWeatherLocation={lat:Number(lat),lon:Number(lon)};$('weatherText').textContent='Loading current modelled conditions…';if(!$('windForecast').hidden)loadWindForecast(lat,lon);try{const u=`https://api.open-meteo.com/v1/forecast?latitude=${lat}&longitude=${lon}&current=temperature_2m,wind_speed_10m,wind_direction_10m,wind_gusts_10m&wind_speed_unit=kmh&timezone=auto`;const r=await fetch(u);if(!r.ok)throw Error('Weather unavailable');const d=await r.json(),c=d.current,wind=updateWindCompass(c.wind_direction_10m);$('windSpeed').textContent=nice(c.wind_speed_10m)+' km/h';$('windDir').textContent=wind?`${formatBearing(wind.from)}° ${wind.fromLabel}`:'Unavailable';$('weatherText').textContent=`${nice(c.temperature_2m)}°C • gusts ${nice(c.wind_gusts_10m)} km/h • updated ${c.time||'now'}. Direction is where wind comes FROM.`}catch(e){updateWindCompass(null);$('windSpeed').textContent='—';$('windDir').textContent='Unavailable';$('weatherText').textContent='Could not load weather. Check connection and try again.'}}
 async function loadWindForecast(lat,lon){const request=++windForecastRequest,status=$('windForecastStatus'),list=$('windForecastList');status.textContent='Loading the next 7 days of modelled wind…';list.innerHTML='';try{const u=`https://api.open-meteo.com/v1/forecast?latitude=${lat}&longitude=${lon}&daily=wind_speed_10m_max,wind_direction_10m_dominant,wind_gusts_10m_max&forecast_days=7&wind_speed_unit=kmh&timezone=auto`;const r=await fetch(u);if(!r.ok)throw Error('Forecast unavailable');const d=await r.json(),day=d.daily||{},dates=day.time||[],speeds=day.wind_speed_10m_max||[],directions=day.wind_direction_10m_dominant||[],gusts=day.wind_gusts_10m_max||[];if(!dates.length)throw Error('No daily wind forecast returned');if(request!==windForecastRequest)return;const hasValue=value=>value!==null&&value!==undefined&&value!==''&&Number.isFinite(Number(value));list.innerHTML=dates.slice(0,7).map((date,i)=>{const parsed=new Date(`${date}T12:00:00`),dayName=Number.isNaN(parsed.getTime())?String(date):parsed.toLocaleDateString([],{weekday:'short'}),speed=hasValue(speeds[i])?`${nice(speeds[i])} km/h`:'—',gust=hasValue(gusts[i])?`${nice(gusts[i])} km/h`:'—',dir=hasValue(directions[i])?`${formatBearing(directions[i])}° ${cardinal16(directions[i])}`:'—';return `<div class="forecast-row"><strong>${esc(dayName)}</strong><span>${esc(speed)}</span><span>${esc(gust)}</span><span>${esc(dir)}</span></div>`}).join('');status.textContent=`Next ${Math.min(dates.length,7)} days • daily maximum wind and gusts • direction is the dominant direction wind comes FROM.`}catch(e){if(request===windForecastRequest)status.textContent='Could not load the 7-day wind forecast. Check the connection and try again.'}}
@@ -671,12 +648,12 @@ $('importFile').onchange=async e=>{const f=e.target.files[0];if(!f)return;try{
  if(confirm(`Import ${incoming.length} waypoints, ${polygons.length} boundary shapes and ${lines.length} tracks?`)){
   pins.push(...incoming.filter(Boolean));drawPins();
   polygons.forEach(feature=>{const p=feature.properties||{},ring=feature.geometry.type==='Polygon'?feature.geometry.coordinates[0]:feature.geometry.coordinates[0]?.[0];if(ring?.length>=4&&/property boundary/i.test(p.type||'')){savedBoundary=ring.slice(0,-1).map(([lng,lat])=>[lat,lng]);saveLocal('fieldtrack-boundary',savedBoundary);renderBoundary()}else L.geoJSON(feature).addTo(importedLayer)});
-  lines.forEach(feature=>L.geoJSON(feature,{style:{color:'#f3ca72',weight:4,dashArray:'5 4'}}).addTo(importedLayer));if(typeof syncMapLibreOverlays==='function')syncMapLibreOverlays('imported');
+  lines.forEach(feature=>L.geoJSON(feature,{style:{color:'#f3ca72',weight:4,dashArray:'5 4'}}).addTo(importedLayer));if(typeof syncMapLibreOverlays==='function')syncMapLibreOverlays();
   $('dataStatus').textContent=`Imported ${incoming.length} waypoints, ${polygons.length} boundary shapes and ${lines.length} tracks from ${f.name}. Non-property shapes and imported tracks are displayed for this session.`;
  }
  }catch(err){$('dataStatus').textContent='Import failed: '+(err.message||'choose a valid GeoJSON FeatureCollection with Point, Polygon or LineString features.')}e.target.value='';};
 $('clearPins').onclick=()=>{if(confirm('Delete all saved pins from this browser?')){pins=[];drawPins()}};
-$('ownershipFile').onchange=async e=>{const f=e.target.files[0];if(!f)return;try{const data=JSON.parse(await f.text());if(ownershipLayer)map.removeLayer(ownershipLayer);ownershipLayer=L.geoJSON(data,{style:feature=>{const p=feature.properties||{},s=JSON.stringify(p).toLowerCase();return {color:s.includes('crown')?'#a7d36b':s.includes('private')?'#f3ca72':'#79b8e8',weight:2,fillOpacity:.12}},onEachFeature:(feature,layer)=>layer.bindPopup('<b>Boundary data</b><br>'+esc(JSON.stringify(feature.properties||{}).slice(0,700)))}).addTo(map);if(ownershipLayer.getBounds().isValid())fitFieldTrackBounds(ownershipLayer.getBounds(),{padding:[36,36],maxZoom:17});if(typeof syncMapLibreOverlays==='function')syncMapLibreOverlays('ownership');$('ownershipStatus').textContent='Loaded '+f.name+'. Colour is inferred from attribute text only; verify data source, date, and legal status.'}catch(err){$('ownershipStatus').textContent='Could not read file. Use valid GeoJSON/JSON.'}};
+$('ownershipFile').onchange=async e=>{const f=e.target.files[0];if(!f)return;try{const data=JSON.parse(await f.text());if(ownershipLayer)map.removeLayer(ownershipLayer);ownershipLayer=L.geoJSON(data,{style:feature=>{const p=feature.properties||{},s=JSON.stringify(p).toLowerCase();return {color:s.includes('crown')?'#a7d36b':s.includes('private')?'#f3ca72':'#79b8e8',weight:2,fillOpacity:.12}},onEachFeature:(feature,layer)=>layer.bindPopup('<b>Boundary data</b><br>'+esc(JSON.stringify(feature.properties||{}).slice(0,700)))}).addTo(map);if(ownershipLayer.getBounds().isValid())fitFieldTrackBounds(ownershipLayer.getBounds(),{padding:[36,36],maxZoom:17});if(typeof syncMapLibreOverlays==='function')syncMapLibreOverlays();$('ownershipStatus').textContent='Loaded '+f.name+'. Colour is inferred from attribute text only; verify data source, date, and legal status.'}catch(err){$('ownershipStatus').textContent='Could not read file. Use valid GeoJSON/JSON.'}};
 
 </script>
 </body>

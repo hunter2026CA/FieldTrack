@@ -1,6 +1,6 @@
 # FieldTrack — build notes
 
-**Build checked:** 2026-12-01  
+**Build checked:** 2026-11-29  
 **Current artifact in this workspace:** `index.html` / v14.4.1 close-zoom candidate (not yet verified on the live GitHub Pages site; hosted checkpoint must be confirmed separately)
 
 ## Scope kept
@@ -328,22 +328,3 @@ Limits and delivery blocker:
 - AWS's published Terrarium encoding formula matches the decoder used here: `(R × 256) + G + (B / 256) − 32768`. Reference: https://builder.aws.com/content/3KXNRgty67OBCbbPgNp0q9bdo8I8/3d-terrain-mapping-and-multi-hazard-simulation-using-aws-terrain-tiles
 
 Smallest next action: upload the contents of `FieldTrack-v14.4.2-elevation-colour-fix.zip` to the repository root, replacing `index.html`, and commit. Then open Land → Map & terrain → Elevation colour bands and read the new tile status before judging the colour rendering.
-
-## 2026-12-01 — v14.4.3 targeted 3D overlay synchronization
-
-The user confirmed that v14.4.2's elevation colour bands are visible and working on their iPhone. The next priority is reducing avoidable work in the alternate 3D renderer without changing the 2D map or stored hunting data.
-
-Changes in this candidate:
-- Replaced unconditional rebuilding of all ten MapLibre GeoJSON sources with source-specific dirty flags for pins, saved boundary, GPS track, current location, boundary/area drafts, measured area, range line, imported shapes and loaded ownership features.
-- Batched source updates into one `requestAnimationFrame` callback. Multiple changes within one display frame now share one scheduled flush.
-- GPS location fixes update only the current-location source; route redraws update only the track source; pin, boundary, import and ownership actions update their own sources.
-- A full synchronization still runs when 3D sources are first created and whenever the user switches into 3D, so changes made while 2D is active are caught up before display.
-- Changes made while the 3D map is hidden remain queued and do not schedule hidden-renderer work.
-- Updated the measurement-line clear action to clear its 3D source as well.
-- Added `test_3d_overlay_sync_efficiency.cjs`, which executes the actual scheduler with mocked MapLibre sources and animation frames. It checks selective source updates, same-frame batching, full 3D handoff synchronization, and queuing while 2D is active.
-
-Verification performed: all 17 `test_*.cjs` scripts passed both `node --check` and execution. The new scheduler test executed the actual scheduling functions with mocked MapLibre sources and animation frames, verifying source-specific updates, same-frame batching, full 3D handoff sync, queued changes made in 2D, and feature-to-source routing. The complete inline application JavaScript passed syntax compilation and all 94 HTML IDs are unique. These checks cannot measure iPhone frame rate, GPU load, battery use, or real tile-network behaviour.
-
-Delivery limits: this workspace contains the v14.4.2 ZIP only; it has no `.git` directory, configured Git remote, or authenticated GitHub connection. v14.4.3 is a local candidate until the user uploads the package contents to the private `hunter2026CA/FieldTrack` repository and commits them. No deployment is claimed.
-
-Next device check: after publishing, compare 3D pan/rotate smoothness with GPS tracking off and on; then confirm pins, saved boundaries, and route lines remain visible after switching 2D → 3D. If terrain itself is still choppy, the remaining cost is likely DEM/WebGL rendering rather than repeated unrelated overlay updates and will require a separate device-focused tuning pass.
