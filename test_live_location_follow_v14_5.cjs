@@ -1,0 +1,12 @@
+const fs=require('fs');const assert=require('assert');const html=fs.readFileSync(__dirname+'/../index.html','utf8');
+assert(html.includes('Map-first prototype v14.5.0 • live GPS follow'),'version label updated');
+assert(html.includes('function startLiveLocationWatch()'),'live location watcher exists');
+assert(html.includes('navigator.geolocation.watchPosition(pos=>'),'live location uses continuous browser GPS updates');
+assert(html.includes("updateGpsOverlay(c.latitude,c.longitude,c.accuracy,'Your live location')"),'each fresh fix moves the existing map marker and accuracy circle');
+assert(html.includes("function stopLiveLocationWatch()"),'watch can be stopped');
+assert(html.includes('navigator.geolocation.clearWatch(locationWatchId)'),'stop action clears the watch');
+assert(html.includes("$('locate').textContent='Stop live location'"),'button communicates active follow state');
+assert(html.includes("if(locationWatchId!==null){stopLiveLocationWatch();"),'button toggles live follow off');
+assert(html.includes("typeof stopLiveLocationWatch==='function')stopLiveLocationWatch()"),'starting route recording avoids a duplicate location watch');
+assert(html.includes("maximumAge:0,timeout:30000"),'live watch requests fresh GPS fixes');
+console.log('PASS: v14.5.0 My location starts continuous GPS follow, updates the moving map marker and accuracy circle, toggles off cleanly, requests fresh fixes, and avoids duplicate watches during route recording.');

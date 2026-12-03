@@ -66,7 +66,7 @@ button{cursor:pointer;font-weight:650}button.primary{background:var(--accent);co
 </style>
 </head>
 <body>
-<header><div><div class="brand">FIELD<span>TRACK</span></div><div class="sub">GPS speed • Wind forecast • Pins • Boundaries • Area measurement</div></div><span class="badge">Map-first prototype v14.4.8 • property lines + PID integration ready</span></header>
+<header><div><div class="brand">FIELD<span>TRACK</span></div><div class="sub">GPS speed • Wind forecast • Pins • Boundaries • Area measurement</div></div><span class="badge">Map-first prototype v14.5.0 • live GPS follow • free-data-first</span></header>
 <main>
 <aside>
  <div class="card"><h3>Map & terrain</h3>
@@ -141,21 +141,9 @@ button{cursor:pointer;font-weight:650}button.primary{background:var(--accent);co
  <div class="card"><h3>Crown land & property boundaries</h3>
   <p>Show the Government of Nova Scotia Crown Land map layer. The official dataset includes Crown lands under provincial administration; it is a reference layer, not a guarantee of public access or hunting permission.</p>
   <button id="toggleCrown" class="primary" aria-pressed="false">Show Nova Scotia Crown land</button>
-  <button id="togglePropertyParcels" aria-pressed="false">Show property lines + PIDs</button>
-  <p id="parcelStatus" role="status" aria-live="polite">Property lines and on-map PID labels are prepared, but not enabled yet. GeoNOVA must confirm that FieldTrack may display the restricted NSPRD map service.</p>
   <label class="sub" for="ownershipFile">Optional: load another official boundary file (.geojson / .json)</label><input id="ownershipFile" type="file" accept=".geojson,.json,application/geo+json">
   <p id="ownershipStatus" role="status" aria-live="polite">Crown land layer is off. Turn it on to request the official provincial map overlay.</p>
   <p><a href="https://data.novascotia.ca/d/sqec-gjbw" target="_blank" rel="noopener">Official Nova Scotia Crown Land dataset</a></p>
-  <div class="elevation-band-legend" role="note">
-   <strong>Property lines + PID labels — authorization required</strong>
-   <p>The provincial NSPRD parcel layer contains property polygons and a PID field. The labelled map-service variant can draw parcel outlines with PID labels; FieldTrack is prepared to use it, but the layer remains locked until GeoNOVA confirms the restricted licence permits display in this public hunting app. PID display is distinct from private owner-name lookup.</p>
-   <p><a href="https://nsgiwa2.novascotia.ca/arcgis/rest/services/PLAN/PLAN_NSPRD_WM84/MapServer" target="_blank" rel="noopener">Official provincial parcel map service with PID-label capability</a> · <a href="https://nsgiwa2.novascotia.ca/arcgis/rest/services/PLAN/PLAN_NSPRD_WM84/MapServer/0" target="_blank" rel="noopener">Parcel layer fields and PID metadata</a>.</p>
-   <strong>Property owner lookup — not connected</strong>
-   <p>Nova Scotia parcel boundaries and ownership details are distributed under restricted data terms. The public property-map service does not authorize use of personal information, so FieldTrack cannot safely show private owner names from that service. No owner names are guessed or inferred.</p>
-   <p>For now, use the official <a href="https://nsgi.novascotia.ca/datalocator/indexing/" target="_blank" rel="noopener">GeoNova DataLocator</a> for parcel mapping or <a href="https://www.novascotia.ca/sign-property-online" target="_blank" rel="noopener">Property Online</a> for subscriber land-ownership access.</p>
-   <p>In-app owner lookup needs written authorization and a supported data/service agreement from GeoNOVA. <a href="mailto:geoinfo@novascotia.ca?subject=FieldTrack%20property%20data%20licensing%20enquiry&amp;body=Hello%20GeoNOVA%2C%0A%0AI%20am%20developing%20FieldTrack%2C%20a%20free%20hunting%20navigation%20app.%20I%20would%20like%20to%20ask%20about%20approved%20access%20to%20Nova%20Scotia%20parcel%20boundaries%2C%20parcel%20IDs%2C%20and%20whether%20owner%20names%20may%20be%20displayed%20inside%20a%20public%20app.%20Please%20advise%20on%20licensing%2C%20fees%2C%20service%20endpoints%2C%20update%20frequency%2C%20and%20required%20disclaimers.%0A%0AThank%20you.">Ask GeoNOVA about app licensing</a>.</p>
-   <p>Parcel graphics are reference information, not a legal survey or proof of access. Always verify ownership, boundaries, access permission and hunting regulations independently.</p>
-  </div>
  </div>
  <div class="card"><h3>Map legend</h3>
   <div class="legend-list">
@@ -279,20 +267,9 @@ let pins=[], pinLayer=L.layerGroup().addTo(map), ownershipLayer=null, importedLa
 // This service advertises dynamic-layer support. Override its server-side green
 // renderer with a translucent blue polygon fill and a darker blue outline.
 const crownLandServiceUrl='https://nsgiwa.novascotia.ca/arcgis/rest/services/PLAN/PLANCrownLandsWM84V1/MapServer';
-// Nova Scotia NSPRD parcel service. Its restricted-use licence has not yet been
-// confirmed for FieldTrack; keep the live layer hard-disabled until written approval.
-const PROPERTY_PARCEL_MAP_AUTHORIZED=false;
-const propertyParcelServiceUrl='https://nsgiwa2.novascotia.ca/arcgis/rest/services/PLAN/PLAN_NSPRD_WM84/MapServer';
-const propertyParcelLayer=(PROPERTY_PARCEL_MAP_AUTHORIZED&&window.L&&L.esri&&typeof L.esri.dynamicMapLayer==='function')?L.esri.dynamicMapLayer({url:propertyParcelServiceUrl,layers:[0],format:'png32',opacity:1,transparent:true,attribution:'Property parcel boundaries © Service Nova Scotia / NSPRD'}):null;
-function togglePropertyParcels(){
- if(!PROPERTY_PARCEL_MAP_AUTHORIZED){$('parcelStatus').textContent='Not enabled yet: GeoNOVA must confirm in writing that FieldTrack may display the restricted NSPRD parcel map service with PID labels. The provincial layer exposes a PID field; permission is still required before it can be shown in-app.';return false}
- if(!propertyParcelLayer){$('parcelStatus').textContent='Parcel map service could not initialize. Check that the Esri map library loaded.';return false}
- const enabled=map.hasLayer(propertyParcelLayer);
- if(enabled){map.removeLayer(propertyParcelLayer);$('togglePropertyParcels').textContent='Show property lines + PIDs';$('parcelStatus').textContent='Private property lines are off.'}
- else{propertyParcelLayer.addTo(map);$('togglePropertyParcels').textContent='Hide private property lines';$('parcelStatus').textContent='Provincial parcel outlines and PID labels are displayed for reference only, not legal boundary determination or proof of access.'}
- $('togglePropertyParcels').setAttribute('aria-pressed',String(!enabled));return true
-}
-$('togglePropertyParcels').addEventListener('click',togglePropertyParcels);
+// Restricted parcel overlays are intentionally omitted. FieldTrack
+// remains free-data-first; user-drawn boundaries and Crown Land remain available.
+
 const crownLandDynamicLayers=[{id:0,source:{type:'mapLayer',mapLayerId:0},drawingInfo:{renderer:{type:'simple',symbol:{type:'esriSFS',style:'esriSFSSolid',color:[39,137,215,92],outline:{type:'esriSLS',style:'esriSLSSolid',color:[19,85,151,235],width:1.6}}},transparency:0}}];
 const crownLandLayer=(window.L&&L.esri&&typeof L.esri.dynamicMapLayer==='function')?L.esri.dynamicMapLayer({url:crownLandServiceUrl,layers:[0],dynamicLayers:crownLandDynamicLayers,format:'png32',opacity:1,transparent:true,f:'json',attribution:'Crown Land Map © Government of Nova Scotia'}):null;
 let crownLayerLoaded=false;
@@ -435,7 +412,7 @@ document.querySelectorAll('.ft-nav button').forEach(b=>b.addEventListener('click
 
 let boundaryPoints=[], boundaryLayer=null, boundaryPreview=null, savedBoundary=null;
 let areaPoints=[],areaPreview=null,measuredAreaLayer=null;
-let trackPoints=[], trackLines=[], trackWatchId=null;
+let trackPoints=[], trackLines=[], trackWatchId=null, locationWatchId=null;
 try{savedBoundary=JSON.parse(localStorage.getItem('fieldtrack-boundary')||'null')}catch(e){savedBoundary=null}
 
 function metersToYards(m){return m*1.0936133}
@@ -649,6 +626,7 @@ $('startTrack').onclick=()=>{
  if(!navigator.geolocation){updateTrackStatus('This browser does not provide GPS location.');return}
  if(!window.isSecureContext){updateTrackStatus('GPS needs a secure HTTPS page (or localhost). This saved-file preview may not allow GPS.');return}
  if(trackWatchId!==null)return;
+ if(typeof locationWatchId!=='undefined'&&locationWatchId!==null&&typeof stopLiveLocationWatch==='function')stopLiveLocationWatch();
  if(trackSession?.interrupted&&trackPoints.length)resumeNeedsSegmentBreak=true;
  trackSession={...(trackSession||{}),version:2,points:trackPoints,startedAt:trackSession?.startedAt||new Date().toISOString(),active:true,interrupted:false};persistTrack(false);
  $('startTrack').disabled=true;$('stopTrack').disabled=false;updateTrackStatus('Waiting for a fresh, accurate GPS fix…');
@@ -682,7 +660,35 @@ $('cancelArea').onclick=cancelAreaMeasurement;
 $('finishArea').onclick=()=>{if(mode!=='area'||areaPoints.length<3){$('areaStatus').textContent='Add at least 3 points before finishing the area.';return}const points=areaPoints.slice(),m2=polygonAreaSquareMeters(points);if(areaPreview)map.removeLayer(areaPreview);areaPreview=null;if(measuredAreaLayer)map.removeLayer(measuredAreaLayer);measuredAreaLayer=L.polygon(points,{color:'#f3ca72',weight:2,fillColor:'#f3ca72',fillOpacity:.12,dashArray:'6 5'}).addTo(map);areaPoints=[];mode='pin';refreshAreaPreview();if(typeof syncMapLibreOverlays==='function')syncMapLibreOverlays('measured-area');$('measureArea').classList.remove('active');$('areaStatus').textContent=`Area: ${Math.round(m2).toLocaleString()} m² • ${(m2/10000).toFixed(2)} ha • ${(m2/4046.8564224).toFixed(2)} acres. Approximate map measurement.`};
 $('addPin').onclick=()=>{cancelBoundaryDrawing();cancelAreaMeasurement();mode='pin';$('addPin').classList.add('active');$('measure').classList.remove('active');$('coords').textContent='Tap the map where you want to place the pin.'};
 $('measure').onclick=()=>{cancelBoundaryDrawing();cancelAreaMeasurement();mode='measure';firstMeasure=null;$('measure').classList.add('active');$('addPin').classList.remove('active');$('rangeText').textContent='Tap your start point, then end point.';if(measureLine){map.removeLayer(measureLine);measureLine=null;if(typeof syncMapLibreOverlays==='function')syncMapLibreOverlays('measure-line')}};
-$('locate').onclick=()=>{if(!navigator.geolocation){$('weatherText').textContent='Location is not supported by this browser.';return}navigator.geolocation.getCurrentPosition(pos=>{const ll=[pos.coords.latitude,pos.coords.longitude];setFieldTrackView(ll,16);if(locationMarker)map.removeLayer(locationMarker);locationMarker=L.circleMarker(ll,{radius:8,color:'#a7d36b',fillOpacity:.8}).addTo(map).bindPopup('Your current location');if(typeof syncMapLibreOverlays==='function')syncMapLibreOverlays('location');loadWeather(ll[0],ll[1]);inspectElevation(ll[0],ll[1]);},()=>{$('weatherText').textContent='Location permission denied or unavailable. Tap the map to choose a location.'},{enableHighAccuracy:true,timeout:12000})};
+function stopLiveLocationWatch(){if(locationWatchId!==null){try{navigator.geolocation.clearWatch(locationWatchId)}catch(e){}locationWatchId=null}$('locate').textContent='My location'}
+function startLiveLocationWatch(){
+ if(!navigator.geolocation||!window.isSecureContext){$('weatherText').textContent='Live GPS needs location permission and a secure HTTPS page.';return}
+ if(locationWatchId!==null)return;
+ try{
+  locationWatchId=navigator.geolocation.watchPosition(pos=>{
+   const c=pos.coords||{},stamp=Number(pos.timestamp)||Date.now();
+   if(!Number.isFinite(c.latitude)||!Number.isFinite(c.longitude)||Math.abs(c.latitude)>90||Math.abs(c.longitude)>180||Date.now()-stamp>120000)return;
+   updateGpsOverlay(c.latitude,c.longitude,c.accuracy,'Your live location');
+   $('weatherText').textContent=`Live location updating • GPS accuracy ${Number.isFinite(c.accuracy)?'±'+Math.round(c.accuracy)+' m':'unknown'}.`;
+  },err=>{
+   const message=err.code===1?'Location permission denied. Allow location access for FieldTrack in iPhone Settings.':err.code===2?'GPS signal temporarily unavailable. Keep FieldTrack open while acquiring a fix.':'GPS timed out; still waiting for another location update.';
+   $('weatherText').textContent=message;
+   if(err.code===1)stopLiveLocationWatch();
+  },{enableHighAccuracy:true,maximumAge:0,timeout:30000});
+  $('locate').textContent='Stop live location';
+ }catch(err){locationWatchId=null;$('weatherText').textContent='Could not start live GPS: '+err.message}
+}
+$('locate').onclick=()=>{
+ if(!navigator.geolocation){$('weatherText').textContent='Location is not supported by this browser.';return}
+ if(locationWatchId!==null){stopLiveLocationWatch();$('weatherText').textContent='Live location paused. Tap My location to resume.';return}
+ if(!window.isSecureContext){$('weatherText').textContent='GPS needs a secure HTTPS page (or localhost).';return}
+ $('weatherText').textContent='Finding your location…';
+ navigator.geolocation.getCurrentPosition(pos=>{
+  const ll=[pos.coords.latitude,pos.coords.longitude];setFieldTrackView(ll,16);
+  updateGpsOverlay(ll[0],ll[1],pos.coords.accuracy,'Your live location');
+  loadWeather(ll[0],ll[1]);inspectElevation(ll[0],ll[1]);startLiveLocationWatch();
+ },err=>{$('weatherText').textContent=err.code===1?'Location permission denied. Allow location access in iPhone Settings.':'Location unavailable. Move to an area with a clearer GPS signal and try again.'},{enableHighAccuracy:true,maximumAge:0,timeout:20000});
+};
 map.on('click',e=>{const ll=e.latlng;if(mode==='boundary'){boundaryPoints.push(ll);refreshBoundaryPreview();$('boundaryStatus').textContent=boundaryPoints.length+' boundary points added. '+(boundaryCanFinish(boundaryPoints)?'You can finish the boundary now, or undo/cancel.':'Add at least '+(3-boundaryPoints.length)+' more point(s) to finish.')}else if(mode==='area'){areaPoints.push(ll);refreshAreaPreview();$('areaStatus').textContent=areaPoints.length+' area points added. '+(areaPoints.length>=3?'You can finish the area now, or undo/cancel.':'Add at least '+(3-areaPoints.length)+' more point(s) to finish.')}else if(mode==='measure'){if(!firstMeasure){firstMeasure=ll;$('rangeText').textContent='Start point set. Tap the end point.';L.circleMarker(ll,{radius:5,color:'#f3ca72'}).addTo(map)}else{if(measureLine)map.removeLayer(measureLine);measureLine=L.polyline([firstMeasure,ll],{color:'#f3ca72',weight:4,dashArray:'7 6'}).addTo(map);const m=distance(firstMeasure,ll),b=bearing(firstMeasure,ll);$('rangeText').textContent=`${nice(metersToYards(m))} yd (${nice(m)} m) • bearing ${Math.round(b)}° ${cardinal(b)}`;firstMeasure=null;mode='pin';$('measure').classList.remove('active');if(typeof syncMapLibreOverlays==='function')syncMapLibreOverlays('measure-line')}}else if($('addPin').classList.contains('active')){const pin=normalizePin({id:makePinId(),lat:ll.lat,lng:ll.lng,name:$('pinName').value,type:$('pinType').value,note:$('pinNote').value,time:new Date().toISOString()});if(pin)pins.push(pin);drawPins();$('pinName').value='';$('pinNote').value='';$('addPin').classList.remove('active');L.popup().setLatLng(ll).setContent('Pin saved.').openOn(map)}else{selected=ll;$('coords').textContent=`${ll.lat.toFixed(6)}, ${ll.lng.toFixed(6)} • loading elevation…`;loadWeather(ll.lat,ll.lng);inspectElevation(ll.lat,ll.lng)}});
 let lastWeatherLocation=null,windForecastRequest=0;
 async function loadWeather(lat,lon){lastWeatherLocation={lat:Number(lat),lon:Number(lon)};$('weatherText').textContent='Loading current modelled conditions…';if(!$('windForecast').hidden)loadWindForecast(lat,lon);try{const u=`https://api.open-meteo.com/v1/forecast?latitude=${lat}&longitude=${lon}&current=temperature_2m,wind_speed_10m,wind_direction_10m,wind_gusts_10m&wind_speed_unit=kmh&timezone=auto`;const r=await fetch(u);if(!r.ok)throw Error('Weather unavailable');const d=await r.json(),c=d.current,wind=updateWindCompass(c.wind_direction_10m);$('windSpeed').textContent=nice(c.wind_speed_10m)+' km/h';$('windDir').textContent=wind?`${formatBearing(wind.from)}° ${wind.fromLabel}`:'Unavailable';$('weatherText').textContent=`${nice(c.temperature_2m)}°C • gusts ${nice(c.wind_gusts_10m)} km/h • updated ${c.time||'now'}. Direction is where wind comes FROM.`}catch(e){updateWindCompass(null);$('windSpeed').textContent='—';$('windDir').textContent='Unavailable';$('weatherText').textContent='Could not load weather. Check connection and try again.'}}

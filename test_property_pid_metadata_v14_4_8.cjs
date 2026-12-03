@@ -1,7 +1,7 @@
-const fs = require('fs');
-const assert = require('assert');
-const html = fs.readFileSync(__dirname + '/index.html', 'utf8');
-assert(/PLAN_NSPRD_WM84\/MapServer\/0/.test(html), 'must link directly to the official parcel layer metadata');
-assert(/property polygons and a PID field/.test(html), 'must describe PID as a parcel attribute, not an owner name');
-assert(/PID display is distinct from private owner-name lookup/.test(html), 'must distinguish parcel ID from personal ownership data');
-console.log('PASS: PID metadata link and separation from owner-name data');
+'use strict';
+const fs=require('node:fs');
+const assert=require('node:assert/strict');
+const html=fs.readFileSync(require('node:path').join(__dirname,'index.html'),'utf8');
+assert(!/property lines \+ PID|PID labels|Parcel Identification Number/.test(html),'paid/restricted parcel PID upsell must not appear in app UI');
+assert(/free-data-first/.test(html),'app must communicate free-data-first direction in build label');
+console.log('PASS: no restricted parcel/PID upsell remains in the app UI');

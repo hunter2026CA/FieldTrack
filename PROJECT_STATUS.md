@@ -1,11 +1,10 @@
 # FieldTrack project checkpoint — 2026-12-03
 
-## v14.4.8 property lines + PID work
+## v14.4.9 free-data-first revision
 
-- Updated the Land-tab control to explicitly request property lines plus on-map PID labels. The prepared Leaflet/Esri dynamic-map-layer integration now targets the official Nova Scotia NSPRD Web Mercator service variant whose layer metadata advertises PID labels and a PID attribute field.
-- The integration is deliberately hard-disabled (`PROPERTY_PARCEL_MAP_AUTHORIZED=false`) pending written GeoNOVA confirmation of the restricted map-service licence for FieldTrack. The control explains the blocker instead of silently failing or displaying unlicensed data.
-- Added links to the official labelled parcel map service and its parcel-layer metadata. Retained the non-survey / no-access-guarantee disclaimer. No owner names are shown.
-- Added focused regression checks for PID-label intent, official PID field metadata, and the authorization gate.
+- Removed the restricted Nova Scotia parcel-service/PID integration and its in-app control at the user's request. FieldTrack will not direct users toward paid parcel access as a required feature.
+- Kept Crown Land overlay, user-drawn/saved boundaries, and optional user-supplied boundary-file import.
+- Replaced obsolete parcel-service tests with regression checks ensuring the restricted integration and PID upsell do not return.
 
 
 ## Source of truth inspected
@@ -34,7 +33,7 @@ shared trail-camera photo uploads.
 
 ## Verification performed 2026-12-03
 
-- v14.4.8: all 22 regression tests passed after updating version-specific assertions; extracted inline application JavaScript passed `node --check`.
+- v14.4.9: regression suite rerun after removing the restricted parcel integration; extracted inline application JavaScript passed `node --check`.
 
 - Extracted the v14.4.6 package into this workspace.
 - Added `run-tests.cjs` because legacy tests resolve `index.html` from both the
@@ -63,3 +62,10 @@ node run-tests.cjs
    need review. The no-monthly-subscription target is not yet cost-validated.
 5. This remains a browser prototype; installable native packaging and any required
    backend/hosting architecture remain unbuilt.
+
+
+## v14.5.0 live GPS follow update (2026-12-03)
+- Changed the **My location** action from a one-time GPS sample to a live location-follow mode: it gets an initial fix, then starts `watchPosition` and updates the existing location marker and 3D overlay as fresh fixes arrive.
+- Button becomes **Stop live location** while following; tapping it clears the location watch. Starting route recording stops the separate follow watch so two GPS watches do not compete.
+- Live follow reports permission, signal, and timeout issues in the weather/status area. GPS follow does not record a route; route recording remains a separate explicit action.
+- Automated verification: 22/22 regression tests passed; inline JavaScript syntax checked. Physical iPhone movement test still required after GitHub Pages deployment.
