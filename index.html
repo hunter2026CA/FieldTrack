@@ -66,7 +66,7 @@ button{cursor:pointer;font-weight:650}button.primary{background:var(--accent);co
 </style>
 </head>
 <body>
-<header><div><div class="brand">FIELD<span>TRACK</span></div><div class="sub">GPS speed • Wind forecast • Pins • Boundaries • Area measurement</div></div><span class="badge">Map-first prototype v14.4.5 • top map controls</span></header>
+<header><div><div class="brand">FIELD<span>TRACK</span></div><div class="sub">GPS speed • Wind forecast • Pins • Boundaries • Area measurement</div></div><span class="badge">Map-first prototype v14.4.6 • property data access status</span></header>
 <main>
 <aside>
  <div class="card"><h3>Map & terrain</h3>
@@ -144,6 +144,13 @@ button{cursor:pointer;font-weight:650}button.primary{background:var(--accent);co
   <label class="sub" for="ownershipFile">Optional: load another official boundary file (.geojson / .json)</label><input id="ownershipFile" type="file" accept=".geojson,.json,application/geo+json">
   <p id="ownershipStatus" role="status" aria-live="polite">Crown land layer is off. Turn it on to request the official provincial map overlay.</p>
   <p><a href="https://data.novascotia.ca/d/sqec-gjbw" target="_blank" rel="noopener">Official Nova Scotia Crown Land dataset</a></p>
+  <div class="elevation-band-legend" role="note">
+   <strong>Property owner lookup — not connected yet</strong>
+   <p>Nova Scotia parcel boundaries and ownership details are distributed under restricted data terms. The public property-map service does not authorize use of personal information, so FieldTrack cannot safely show private owner names from that service. No owner names are guessed or inferred.</p>
+   <p>For now, use the official <a href="https://nsgi.novascotia.ca/datalocator/indexing/" target="_blank" rel="noopener">GeoNova DataLocator</a> for parcel mapping or <a href="https://www.novascotia.ca/sign-property-online" target="_blank" rel="noopener">Property Online</a> for subscriber land-ownership access.</p>
+   <p>In-app owner lookup needs written authorization and a supported data/service agreement from GeoNOVA. <a href="mailto:geoinfo@novascotia.ca?subject=FieldTrack%20property%20data%20licensing%20enquiry&amp;body=Hello%20GeoNOVA%2C%0A%0AI%20am%20developing%20FieldTrack%2C%20a%20free%20hunting%20navigation%20app.%20I%20would%20like%20to%20ask%20about%20approved%20access%20to%20Nova%20Scotia%20parcel%20boundaries%2C%20parcel%20IDs%2C%20and%20whether%20owner%20names%20may%20be%20displayed%20inside%20a%20public%20app.%20Please%20advise%20on%20licensing%2C%20fees%2C%20service%20endpoints%2C%20update%20frequency%2C%20and%20required%20disclaimers.%0A%0AThank%20you.">Ask GeoNOVA about app licensing</a>.</p>
+   <p>Parcel graphics are reference information, not a legal survey or proof of access. Always verify ownership, boundaries, access permission and hunting regulations independently.</p>
+  </div>
  </div>
  <div class="card"><h3>Map legend</h3>
   <div class="legend-list">

@@ -1,0 +1,15 @@
+const fs = require('fs');
+const assert = require('assert');
+const html = fs.readFileSync(__dirname + '/index.html', 'utf8');
+const ids = [...html.matchAll(/\bid="([^"]+)"/g)].map(m => m[1]);
+assert.strictEqual(new Set(ids).size, ids.length, 'HTML IDs must remain unique');
+assert(/v14\.4\.6 • property data access status/.test(html), 'build label must identify v14.4.6');
+assert(/Property owner lookup — not connected yet/.test(html), 'must state that owner lookup is not connected');
+assert(/does not authorize use of personal information/.test(html), 'must not imply the public map license permits personal owner data');
+assert(/nsgi\.novascotia\.ca\/datalocator\/indexing\//.test(html), 'must link to official GeoNova DataLocator');
+assert(/novascotia\.ca\/sign-property-online/.test(html), 'must link to official Property Online');
+assert(/mailto:geoinfo@novascotia\.ca/.test(html), 'must provide a direct licensing enquiry path');
+assert(/not a legal survey or proof of access/.test(html), 'must preserve boundary/access disclaimer');
+assert(/data\.novascotia\.ca\/d\/sqec-gjbw/.test(html), 'must preserve official Crown Land dataset link');
+assert(!/Property owner lookup (?:is available|is active|is enabled)/i.test(html), 'must not falsely claim owner lookup works');
+console.log('PASS: v14.4.6 property-data access gate, official links, licensing contact, and boundary/access disclaimers');
