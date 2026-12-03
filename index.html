@@ -66,7 +66,7 @@ button{cursor:pointer;font-weight:650}button.primary{background:var(--accent);co
 </style>
 </head>
 <body>
-<header><div><div class="brand">FIELD<span>TRACK</span></div><div class="sub">GPS speed • Wind forecast • Pins • Boundaries • Area measurement</div></div><span class="badge">Map-first prototype v14.4.6 • property data access status</span></header>
+<header><div><div class="brand">FIELD<span>TRACK</span></div><div class="sub">GPS speed • Wind forecast • Pins • Boundaries • Area measurement</div></div><span class="badge">Map-first prototype v14.4.8 • property lines + PID integration ready</span></header>
 <main>
 <aside>
  <div class="card"><h3>Map & terrain</h3>
@@ -141,11 +141,16 @@ button{cursor:pointer;font-weight:650}button.primary{background:var(--accent);co
  <div class="card"><h3>Crown land & property boundaries</h3>
   <p>Show the Government of Nova Scotia Crown Land map layer. The official dataset includes Crown lands under provincial administration; it is a reference layer, not a guarantee of public access or hunting permission.</p>
   <button id="toggleCrown" class="primary" aria-pressed="false">Show Nova Scotia Crown land</button>
+  <button id="togglePropertyParcels" aria-pressed="false">Show property lines + PIDs</button>
+  <p id="parcelStatus" role="status" aria-live="polite">Property lines and on-map PID labels are prepared, but not enabled yet. GeoNOVA must confirm that FieldTrack may display the restricted NSPRD map service.</p>
   <label class="sub" for="ownershipFile">Optional: load another official boundary file (.geojson / .json)</label><input id="ownershipFile" type="file" accept=".geojson,.json,application/geo+json">
   <p id="ownershipStatus" role="status" aria-live="polite">Crown land layer is off. Turn it on to request the official provincial map overlay.</p>
   <p><a href="https://data.novascotia.ca/d/sqec-gjbw" target="_blank" rel="noopener">Official Nova Scotia Crown Land dataset</a></p>
   <div class="elevation-band-legend" role="note">
-   <strong>Property owner lookup — not connected yet</strong>
+   <strong>Property lines + PID labels — authorization required</strong>
+   <p>The provincial NSPRD parcel layer contains property polygons and a PID field. The labelled map-service variant can draw parcel outlines with PID labels; FieldTrack is prepared to use it, but the layer remains locked until GeoNOVA confirms the restricted licence permits display in this public hunting app. PID display is distinct from private owner-name lookup.</p>
+   <p><a href="https://nsgiwa2.novascotia.ca/arcgis/rest/services/PLAN/PLAN_NSPRD_WM84/MapServer" target="_blank" rel="noopener">Official provincial parcel map service with PID-label capability</a> · <a href="https://nsgiwa2.novascotia.ca/arcgis/rest/services/PLAN/PLAN_NSPRD_WM84/MapServer/0" target="_blank" rel="noopener">Parcel layer fields and PID metadata</a>.</p>
+   <strong>Property owner lookup — not connected</strong>
    <p>Nova Scotia parcel boundaries and ownership details are distributed under restricted data terms. The public property-map service does not authorize use of personal information, so FieldTrack cannot safely show private owner names from that service. No owner names are guessed or inferred.</p>
    <p>For now, use the official <a href="https://nsgi.novascotia.ca/datalocator/indexing/" target="_blank" rel="noopener">GeoNova DataLocator</a> for parcel mapping or <a href="https://www.novascotia.ca/sign-property-online" target="_blank" rel="noopener">Property Online</a> for subscriber land-ownership access.</p>
    <p>In-app owner lookup needs written authorization and a supported data/service agreement from GeoNOVA. <a href="mailto:geoinfo@novascotia.ca?subject=FieldTrack%20property%20data%20licensing%20enquiry&amp;body=Hello%20GeoNOVA%2C%0A%0AI%20am%20developing%20FieldTrack%2C%20a%20free%20hunting%20navigation%20app.%20I%20would%20like%20to%20ask%20about%20approved%20access%20to%20Nova%20Scotia%20parcel%20boundaries%2C%20parcel%20IDs%2C%20and%20whether%20owner%20names%20may%20be%20displayed%20inside%20a%20public%20app.%20Please%20advise%20on%20licensing%2C%20fees%2C%20service%20endpoints%2C%20update%20frequency%2C%20and%20required%20disclaimers.%0A%0AThank%20you.">Ask GeoNOVA about app licensing</a>.</p>
@@ -274,6 +279,20 @@ let pins=[], pinLayer=L.layerGroup().addTo(map), ownershipLayer=null, importedLa
 // This service advertises dynamic-layer support. Override its server-side green
 // renderer with a translucent blue polygon fill and a darker blue outline.
 const crownLandServiceUrl='https://nsgiwa.novascotia.ca/arcgis/rest/services/PLAN/PLANCrownLandsWM84V1/MapServer';
+// Nova Scotia NSPRD parcel service. Its restricted-use licence has not yet been
+// confirmed for FieldTrack; keep the live layer hard-disabled until written approval.
+const PROPERTY_PARCEL_MAP_AUTHORIZED=false;
+const propertyParcelServiceUrl='https://nsgiwa2.novascotia.ca/arcgis/rest/services/PLAN/PLAN_NSPRD_WM84/MapServer';
+const propertyParcelLayer=(PROPERTY_PARCEL_MAP_AUTHORIZED&&window.L&&L.esri&&typeof L.esri.dynamicMapLayer==='function')?L.esri.dynamicMapLayer({url:propertyParcelServiceUrl,layers:[0],format:'png32',opacity:1,transparent:true,attribution:'Property parcel boundaries © Service Nova Scotia / NSPRD'}):null;
+function togglePropertyParcels(){
+ if(!PROPERTY_PARCEL_MAP_AUTHORIZED){$('parcelStatus').textContent='Not enabled yet: GeoNOVA must confirm in writing that FieldTrack may display the restricted NSPRD parcel map service with PID labels. The provincial layer exposes a PID field; permission is still required before it can be shown in-app.';return false}
+ if(!propertyParcelLayer){$('parcelStatus').textContent='Parcel map service could not initialize. Check that the Esri map library loaded.';return false}
+ const enabled=map.hasLayer(propertyParcelLayer);
+ if(enabled){map.removeLayer(propertyParcelLayer);$('togglePropertyParcels').textContent='Show property lines + PIDs';$('parcelStatus').textContent='Private property lines are off.'}
+ else{propertyParcelLayer.addTo(map);$('togglePropertyParcels').textContent='Hide private property lines';$('parcelStatus').textContent='Provincial parcel outlines and PID labels are displayed for reference only, not legal boundary determination or proof of access.'}
+ $('togglePropertyParcels').setAttribute('aria-pressed',String(!enabled));return true
+}
+$('togglePropertyParcels').addEventListener('click',togglePropertyParcels);
 const crownLandDynamicLayers=[{id:0,source:{type:'mapLayer',mapLayerId:0},drawingInfo:{renderer:{type:'simple',symbol:{type:'esriSFS',style:'esriSFSSolid',color:[39,137,215,92],outline:{type:'esriSLS',style:'esriSLSSolid',color:[19,85,151,235],width:1.6}}},transparency:0}}];
 const crownLandLayer=(window.L&&L.esri&&typeof L.esri.dynamicMapLayer==='function')?L.esri.dynamicMapLayer({url:crownLandServiceUrl,layers:[0],dynamicLayers:crownLandDynamicLayers,format:'png32',opacity:1,transparent:true,f:'json',attribution:'Crown Land Map © Government of Nova Scotia'}):null;
 let crownLayerLoaded=false;

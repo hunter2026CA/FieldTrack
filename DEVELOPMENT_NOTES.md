@@ -400,3 +400,40 @@ Verification:
 - All regression scripts are rerun as part of this package build. Actual iPhone appearance and touch-target comfort still require the user's device check.
 
 Delivery limitation: no GitHub authentication or configured remote exists in this workspace. This is a local candidate until the user uploads the package contents to the repository root and commits. The existing map controls' action wiring is retained unchanged.
+
+## 2026-12-02 — v14.4.6 property-data access gate
+
+The next requested map capability is tapping a parcel to identify its owner. Before adding a live parcel/owner query, I checked the current Nova Scotia government and GeoNOVA terms rather than guessing at an endpoint or displaying unlicensed personal information.
+
+Changes:
+- Added an in-app Land-tab explanation that private owner-name lookup is not connected yet and why.
+- Added direct official links to GeoNova DataLocator and Property Online, plus a prefilled email enquiry to GeoNOVA asking about approved app use, owner-name permissions, endpoints, fees, updates and disclaimers.
+- Kept the existing Crown Land dataset link and reinforced that parcel graphics are not legal surveys or proof of access.
+- Added `PROPERTY_DATA_ACCESS.md` with the verified official data routes, licensing/price constraints, a safe integration path and the smallest unblocker.
+- Bumped the app label to v14.4.6. This is a data-readiness/disclosure update, not a claim that owner lookup is working.
+
+Verified findings:
+- Nova Scotia's NSPRD contains parcel graphics and ownership/assessment/value attribution, but digital products are restricted-use and fee-based.
+- The public NSPRD map service is free for graphical property-line display under a restricted licence; the licence explicitly excludes Personal Information and requires attribution, a user disclaimer before enabling the service, and a link to the licence.
+- The official NSPRD product sheet lists provincial standard coverage at $8,786.42 + tax, a custom PID extract at $0.20/PID plus a $34.30 processing fee + tax, and standard monthly provincial updates at $731.92/month + tax. These figures need reconfirmation before any purchase.
+- Property Online is subscriber access; the official page currently lists $99.65/month + tax for five hours, plus $19.93/hour + tax for additional time. This is not an app API or republication permission.
+- The Nova Scotia Crown Land dataset is openly downloadable as GeoJSON under the Open Government Licence – Nova Scotia and is identified as monthly updated in the federal open-data catalogue.
+
+Verification:
+- Added `test_property_data_access_v14_4_6.cjs` for version label, official links, licensing-contact route, and non-survey/access disclaimers.
+- Updated the horizontal-controls regression test to expect v14.4.6.
+- All 20 regression scripts passed, including their `node --check` syntax checks; the extracted inline application script also passed `node --check`. These are static/local checks and do not verify live provider access, GitHub Pages deployment, or iPhone behavior.
+
+Blocker for actual owner names: written GeoNOVA/Service Nova Scotia permission for displaying owner attribution in FieldTrack, plus an approved service endpoint/data product and its update/fee terms. The prefilled enquiry link is in the Land tab. No GitHub credentials or configured remote are available in this workspace, so this package is local until the user uploads and commits it.
+
+
+## 2026-12-03 — v14.4.7 private parcel line integration scaffold
+
+Inspected the current v14.4.6 Land tab and confirmed it had no private parcel line layer. Added a dedicated “Show private property lines” control, parcel status text, and an integration scaffold targeting the official Nova Scotia NSPRD no-labels Web Mercator ArcGIS MapServer (`PLAN_NSPRD_NoLabels_WM84`). The service is explicitly locked behind `PROPERTY_PARCEL_MAP_AUTHORIZED=false` because its item metadata points to a restricted-use licence and written application permission has not been confirmed. Clicking the control now states the exact blocker and points users to the official parcel map-service information. No private owner data is requested or displayed.
+
+Validation: added `test_property_parcel_layer_gate_v14_4_7.cjs`; full test suite and inline JavaScript syntax check run after the edit.
+
+
+## 2026-12-03 — v14.4.8 property lines + PID labels
+
+Updated the Land tab control to say ‘Show property lines + PIDs’. Switched the prepared service URL from the no-labels NSPRD map variant to the official WM84 map service whose layer metadata advertises a PID field and PID label expression. Added a direct link to layer metadata. The map service remains hard-disabled pending written GeoNOVA authorization; this change does not activate unlicensed data or claim a live map test. PID display is explicitly distinguished from private owner-name lookup. Added focused regression coverage.

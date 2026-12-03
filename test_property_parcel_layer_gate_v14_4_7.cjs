@@ -1,0 +1,14 @@
+const fs = require('fs');
+const assert = require('assert');
+const html = fs.readFileSync(__dirname + '/index.html', 'utf8');
+assert(/v14\.4\.8 • property lines \+ PID integration ready/.test(html), 'build label must identify v14.4.8');
+assert(/id="togglePropertyParcels"/.test(html), 'Land tab must expose a private parcel lines control');
+assert(/Show property lines \+ PIDs/.test(html), 'control must clearly advertise property lines and PIDs');
+assert(/id="parcelStatus"/.test(html), 'parcel layer must explain its current status');
+assert(/PROPERTY_PARCEL_MAP_AUTHORIZED=false/.test(html), 'restricted parcel layer must remain disabled until written authorization');
+assert(/PLAN_NSPRD_WM84\/MapServer/.test(html), 'must use the official PID-label-capable Nova Scotia parcel map service');
+assert(/PID labels/.test(html), 'UI must explain PID labels');
+assert(/GeoNOVA must confirm in writing/.test(html), 'must explain the exact authorization blocker');
+assert(/not legal boundary determination or proof of access/.test(html), 'must retain legal/access disclaimer');
+assert(/cannot safely show private owner names/.test(html), 'must not imply owner names are available');
+console.log('PASS: property-line + PID label integration scaffold, official service reference, authorization gate, and safety wording');
