@@ -441,3 +441,12 @@ Updated the Land tab control to say ‘Show property lines + PIDs’. Switched t
 
 ## 2026-12-03 — v14.5.0 live GPS follow
 The map location marker previously moved only when a one-shot location request was made or when the user explicitly started GPS route recording. Updated the My location control to request an initial high-accuracy fix and then maintain a separate geolocation watch, updating the same Leaflet marker, accuracy circle, and 3D location source. The control toggles the watch off cleanly. Route recording stops the standalone follow watch before starting its own watch to avoid duplicate GPS polling. Browser background suspension and iOS permission behavior still need a real-device test.
+
+## v14.5.1 — Automatic map follow (2026-12-04)
+- Added an explicit Follow On/Off control to the map toolbar.
+- My location enables follow after acquiring the initial GPS fix.
+- Live GPS callbacks recenter either the Leaflet 2D map or MapLibre 3D map while follow is enabled.
+- Follow is independent of route recording and does not stop the GPS watch when disabled.
+- Stopping the live-location watch disables follow.
+- Added `tests/test_map_follow_v14_5_1.cjs` to assert the control and 2D/3D behavior are wired.
+- Not deployed: the user must replace root `index.html` and commit through GitHub.

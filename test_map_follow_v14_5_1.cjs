@@ -1,0 +1,13 @@
+'use strict';
+const fs = require('node:fs');
+const assert = require('node:assert/strict');
+const html = fs.readFileSync(require('node:path').join(__dirname, '..', 'index.html'), 'utf8');
+assert.match(html, /id="followMap"[^>]*aria-pressed="false"/);
+assert.match(html, /let mapFollowEnabled=false/);
+assert.match(html, /function setMapFollow\(enabled\)/);
+assert.match(html, /\$\('followMap'\)\.addEventListener\('click',\(\)=>setMapFollow\(!mapFollowEnabled\)\)/);
+assert.match(html, /if\(mapFollowEnabled\).*map\.panTo\(ll/);
+assert.match(html, /if\(mapFollowEnabled\).*map3dMap\.easeTo\(\{center:\[c\.longitude,c\.latitude\]/);
+assert.match(html, /const ll=\[pos\.coords\.latitude,pos\.coords\.longitude\];setMapFollow\(true\);setFieldTrackView\(ll,16\)/);
+assert.match(html, /function stopLiveLocationWatch\(\).*setMapFollow\(false\)/);
+console.log('Map-follow toggle, 2D/3D recentering, default-on after My location, and stop behavior are present.');
