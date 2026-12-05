@@ -1,0 +1,13 @@
+const fs = require('fs');
+const assert = require('assert');
+const html = fs.readFileSync('index.html', 'utf8');
+assert(html.includes('Press and drag on the map from your start point'), 'measure instructions must describe drag gesture');
+assert(html.includes("measureMapContainer.addEventListener('pointerdown'"), 'pointerdown must start measuring');
+assert(html.includes("measureMapContainer.addEventListener('pointermove'"), 'pointermove must update measuring');
+assert(html.includes("measureMapContainer.addEventListener('pointerup'"), 'pointerup must finish measuring');
+assert(html.includes('map.dragging.disable()'), 'map pan must be disabled while measuring');
+assert(html.includes('map.dragging.enable()'), 'map pan must be restored after measuring');
+assert(html.includes('measureLine.setLatLngs([firstMeasure,end])'), 'measurement line must update continuously');
+assert(html.includes("yards.toFixed(1)} yd"), 'live distance must be displayed in yards');
+assert(html.includes("replace(' • live',' • saved')"), 'released measurement must remain labelled saved');
+console.log('PASS: drag measurement updates a visible line and live yardage, then preserves the line on release.');

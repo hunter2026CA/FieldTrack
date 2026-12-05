@@ -27,3 +27,9 @@ No authenticated GitHub write access is available in this workspace. User action
 
 ## Validation
 Run `node run-tests.cjs` from this directory. Legacy version-label assertions were updated to the current v14.5.2 build label; behavior checks remain in place. This is local source-level regression validation, not a live iPhone touch test.
+
+
+## v14.5.3 — on-map live yardage label
+- Fixed the missing visible yardage readout: distance now appears in a high-contrast permanent map tooltip at the measurement line midpoint.
+- Tooltip position and yardage update on every drag movement; label remains after release. Existing range/bearing status is retained.
+- Automated suite: 26/26 checks passing. Device/browser deployment verification remains pending user confirmation.

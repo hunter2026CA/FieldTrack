@@ -450,3 +450,7 @@ The map location marker previously moved only when a one-shot location request w
 - Stopping the live-location watch disables follow.
 - Added `tests/test_map_follow_v14_5_1.cjs` to assert the control and 2D/3D behavior are wired.
 - Not deployed: the user must replace root `index.html` and commit through GitHub.
+
+
+## v14.5.3 measurement label
+The v14.5.2 code wrote the live distance only to #rangeText in the side panel. That panel is hidden in the mobile map-first layout. v14.5.3 adds a permanent Leaflet tooltip at the midpoint of the measured line, styled for contrast and updated during pointer movement. The existing side-panel text remains for desktop.
