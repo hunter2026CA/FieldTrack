@@ -1,8 +1,16 @@
 # FieldTrack project status
 
 ## Current working package
-- v14.5.1 — Automatic map follow (prepared 2026-12-04; not deployed)
-- Previous user-committed version reported: v14.5.0
+- v14.5.2 — Live drag-to-measure (prepared 2026-12-04; not deployed)
+- v14.5.1 — Automatic map follow (prepared 2026-12-04; user reports committed)
+- Previous user-committed version reported: v14.5.1
+
+## v14.5.2 change
+- Distance measurement now uses press-and-drag on the map instead of requiring two separate taps.
+- A dashed line and endpoint marker update continuously while dragging.
+- Live distance is shown in yards (one decimal), metres, and bearing; release keeps the measurement visible.
+- Map panning is temporarily disabled during the measuring gesture and restored on release/cancel.
+- This update is source-level tested only; iPhone touch testing is still required.
 
 ## v14.5.1 change
 - Follow: On/Off control on map toolbar.
@@ -15,7 +23,7 @@
 Map-first hunting prototype; GPS and route tracking; saved stands/pins; user-drawn boundaries; free-data-first Crown Land and weather where licensing/availability permit. Exclude group chat and shared trail-camera uploads. Do not promise zero operating cost until map/data/API licensing and hosting costs are validated.
 
 ## Publish status / blocker
-No authenticated GitHub write access is available in this workspace. User action required: replace the repository-root `index.html` with the one in this package and commit it in GitHub. Then test Follow On/Off on the iPhone.
+No authenticated GitHub write access is available in this workspace. User action required: replace the repository-root `index.html` with the one in this package and commit it in GitHub. Then test drag-to-measure on the iPhone.
 
 ## Validation
-Run `node run-tests.cjs` from this directory. This is local source-level regression validation, not a live iPhone GPS test.
+Run `node run-tests.cjs` from this directory. Legacy version-label assertions were updated to the current v14.5.2 build label; behavior checks remain in place. This is local source-level regression validation, not a live iPhone touch test.

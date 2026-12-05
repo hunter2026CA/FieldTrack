@@ -17,3 +17,13 @@ Limitations
 - GPS and map tiles still need browser location permission and network access as applicable.
 - This update is a prototype change, not a native-app or offline-map release.
 - No GitHub commit or deployment was made from this workspace.
+
+
+FIELDTRACK v14.5.2 — LIVE DRAG-TO-MEASURE
+1. Replace the repository-root index.html with this package's index.html.
+2. Commit the change in GitHub.
+3. Open FieldTrack, tap Measure distance, then press and drag on the map.
+4. Yardage updates live while dragging; release to keep the dashed measurement line.
+5. The map returns to normal panning after release.
+
+This package has local source-level regression checks only. Test touch interaction on the iPhone after publishing.
