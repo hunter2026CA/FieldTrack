@@ -33,3 +33,9 @@ Run `node run-tests.cjs` from this directory. Legacy version-label assertions we
 - Fixed the missing visible yardage readout: distance now appears in a high-contrast permanent map tooltip at the measurement line midpoint.
 - Tooltip position and yardage update on every drag movement; label remains after release. Existing range/bearing status is retained.
 - Automated suite: 26/26 checks passing. Device/browser deployment verification remains pending user confirmation.
+
+## 2026-12-07 engineering review
+- Inspected the v14.5.3 source ZIP and reran the complete regression suite: 26/26 passed.
+- Corrected status: user has confirmed v14.5.3 is committed and the on-map live yardage label works. The older v14.5.2 deployment note above is historical and superseded by this confirmation.
+- Added `OFFLINE_AND_RUT_IMPLEMENTATION.md` documenting the browser/native offline-map limitation, safe staged architecture, acceptance criteria, rut-data requirements, licensing notes, and exact blockers. This is an engineering specification, not an implemented offline-download feature.
+- No GitHub credentials are available here; no deployment was performed.
