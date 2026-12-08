@@ -1,0 +1,18 @@
+'use strict';
+const fs = require('node:fs');
+const assert = require('node:assert/strict');
+const html = fs.readFileSync('index.html', 'utf8');
+const sw = fs.readFileSync('sw.js', 'utf8');
+const manifest = JSON.parse(fs.readFileSync('manifest.webmanifest', 'utf8'));
+assert.match(html, /v14\.5\.4/);
+assert.match(html, /rel="manifest" href="\.\/manifest\.webmanifest"/);
+assert.match(html, /navigator\.serviceWorker\.register\('\.\/sw\.js'\)/);
+assert.match(html, /connectionStatus/);
+assert.equal(manifest.display, 'standalone');
+assert.equal(manifest.scope, './');
+assert.match(sw, /request\.mode === 'navigate'/);
+assert.match(sw, /LIBRARY_HOSTS/);
+assert.match(sw, /map tiles here/);
+assert.match(sw, /remain network-only/);
+assert.doesNotMatch(sw, /tile\.openstreetmap|open-meteo|elevation-tiles-prod/i);
+console.log('PWA shell manifest, registration, connection indicator and network-only map/weather policy verified.');

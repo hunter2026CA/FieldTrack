@@ -32,13 +32,13 @@ The present app is browser-based. MapLibre GL JS does **not** provide the native
 
 ## Rut-map data requirements
 
-The requested independent toggles are Whitetail Deer, Mule Deer, Blacktail Deer, and Elk. No trustworthy, licensed, geographically complete rut-timing layer has yet been selected. A toggle without actual source data would be a misleading fake feature.
+The agreed Nova Scotia scope is two independent toggles only: Whitetail Deer and Moose. Mule deer, blacktail deer and elk are explicitly excluded. No trustworthy, licensed, geographically complete rut-timing layer has yet been selected. A toggle without actual source data would be a misleading fake feature.
 
 Before implementation, each species layer needs: source/provider, geographic coverage (Nova Scotia/Canada/North America), definition of the mapped value (observed activity, forecast peak, or general breeding-season window), year/season validity, update cadence, attribution, redistribution/offline rights, and a way to represent uncertainty. Prefer an honest coarse seasonal forecast with source/date and uncertainty over invented parcel-level precision.
 
 ### Rut overlay acceptance criteria
 
-- Four independent switches; each only changes its own map source/layer.
+- Two independent switches (Whitetail Deer and Moose); each only changes its own map source/layer.
 - Legend identifies species, meaning, season/year, source, and uncertainty.
 - No layer is shown as current if its data is stale or outside its geographic coverage.
 - Turning a layer off removes it from both 2D and 3D; changing map mode preserves each switch state.
@@ -59,3 +59,7 @@ Before implementation, each species layer needs: source/provider, geographic cov
 ## Current blocker
 
 No authenticated GitHub write access is available in this workspace, and no tile-provider/offline redistribution decision or rut-data provider has been approved. The supplied ZIP is sufficient for local code work and regression tests, but deployment still requires the user to upload/commit a tested ZIP or provide an authorized repository workflow. Do not claim an update has been deployed.
+
+
+## v14.5.4 implementation note
+The PWA app-shell foundation is now present in the project: manifest, icon, service worker, online/offline status, and runtime caching for the external map JavaScript/CSS libraries. Basemap tiles and weather remain network-only by design. The app therefore has not yet achieved dependable offline map operation or downloadable offline regions.

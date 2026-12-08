@@ -3,7 +3,7 @@ const assert = require('assert');
 const html = fs.readFileSync(__dirname + '/index.html', 'utf8');
 const ids = [...html.matchAll(/\bid="([^"]+)"/g)].map(m => m[1]);
 assert.strictEqual(new Set(ids).size, ids.length, 'HTML IDs must remain unique');
-assert(/v14\.5\.3 • live GPS follow • (?:drag-to-measure • )?free-data-first/.test(html), 'build label must identify v14.5.3');
+assert(/v14\.5\.4 • live GPS follow • (?:drag-to-measure • )?free-data-first/.test(html), 'build label must identify v14.5.4');
 assert(/data\.novascotia\.ca\/d\/sqec-gjbw/.test(html), 'must preserve official Crown Land dataset link');
 assert(/ownershipFile/.test(html), 'must retain optional user-provided boundary-file import');
 assert(!/Property Online|Property owner lookup|geoinfo@novascotia\.ca/.test(html), 'must not promote paid parcel lookup or licensing as an app feature');

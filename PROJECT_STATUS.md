@@ -1,9 +1,9 @@
 # FieldTrack project status
 
 ## Current working package
-- v14.5.2 — Live drag-to-measure (prepared 2026-12-04; not deployed)
-- v14.5.1 — Automatic map follow (prepared 2026-12-04; user reports committed)
-- Previous user-committed version reported: v14.5.1
+- **v14.5.3 — user-confirmed committed and working (2026-12-07).** Live yardage label follows the drag and remains visible after release.
+- v14.5.1 — Automatic map follow; retained in the v14.5.3 source baseline.
+- v14.5.2 — intermediate measurement implementation; superseded by v14.5.3.
 
 ## v14.5.2 change
 - Distance measurement now uses press-and-drag on the map instead of requiring two separate taps.
@@ -39,3 +39,21 @@ Run `node run-tests.cjs` from this directory. Legacy version-label assertions we
 - Corrected status: user has confirmed v14.5.3 is committed and the on-map live yardage label works. The older v14.5.2 deployment note above is historical and superseded by this confirmation.
 - Added `OFFLINE_AND_RUT_IMPLEMENTATION.md` documenting the browser/native offline-map limitation, safe staged architecture, acceptance criteria, rut-data requirements, licensing notes, and exact blockers. This is an engineering specification, not an implemented offline-download feature.
 - No GitHub credentials are available here; no deployment was performed.
+
+
+## 2026-12-07 follow-up confirmation
+- User confirmed the engineering-review ZIP was committed to GitHub.
+- The v14.5.3 baseline and working live yardage measurement are now user-confirmed, not merely source-level claims.
+- Re-extracted the committed-baseline package in the available workspace and reran `node run-tests.cjs`: **26/26 passed**.
+- Next implementation target remains a staged PWA/offline foundation. This must clearly distinguish cached app shell and locally stored hunting data from true downloadable offline basemap regions. No tile-pack download feature is claimed.
+- Deployment remains user-operated: this workspace has no authenticated GitHub write access.
+
+
+## v14.5.4 — PWA shell and offline-state foundation (2026-12-08)
+- Added `manifest.webmanifest`, an SVG app icon, and service-worker registration scoped relatively so it works under a GitHub Pages project path.
+- Added a connection status in the header that distinguishes online from offline and warns that basemap/weather may be unavailable offline.
+- Added service-worker caching for the app shell and runtime caching for the Leaflet/MapLibre library assets hosted on unpkg. Map tiles, Crown Land, terrain, satellite and weather requests remain network-only; this is deliberately **not** advertised as downloadable offline maps.
+- Updated the regression suite's build-label expectations to v14.5.4 and added a PWA policy test.
+- Verification: `node run-tests.cjs` — **27/27 passed**; JavaScript syntax checks for the inline app and service worker passed.
+- Not yet verified: GitHub Pages deployment path, iPhone Add to Home Screen/install behavior, service-worker activation/update lifecycle, and cold-start in airplane mode. User must upload/commit the package and perform device validation.
+- Scope correction: rut-map requirement is only Nova Scotia whitetail deer and moose; mule deer, blacktail deer and elk are excluded. No rut layers are implemented until licensed, defensible seasonal data is selected.
