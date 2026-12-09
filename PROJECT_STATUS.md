@@ -66,3 +66,11 @@ Run `node run-tests.cjs` from this directory. Legacy version-label assertions we
 - Basemap tiles, terrain/satellite imagery, Crown Land and weather remain network-only. This is still not downloadable offline map coverage; offline reopen can show the app shell and controls but not live map tiles/weather.
 - Verification: `node run-tests.cjs` — 27/27 source-level regression checks passed; `node --check sw.js` and inline app JavaScript syntax check passed.
 - Not verified: live GitHub Pages service-worker activation/cache behavior or iPhone Airplane Mode reopening. Requires user commit and device test. No GitHub credentials or persistent remote repo connection are available in this workspace.
+
+## v14.5.6 — mobile connection indicator visibility fix (2026-12-09)
+- Root cause found: the connection status element used the shared `.sub` class, and the mobile media rule hid every `header .sub` element. The connection checker was running, but its display was suppressed on iPhone-sized screens.
+- Added a specific mobile CSS override for `header #connectionStatus`, with a compact high-contrast status pill that wraps within the header. Updated visible build label to v14.5.6.
+- Added a regression test verifying the status element, mobile visibility override, version label, and online/offline event listeners.
+- Updated existing version-label assertions to v14.5.6.
+- Local automated suite: **28/28 passed**.
+- Not yet deployed or tested on the user's iPhone. User must replace the repository-root `index.html` with this package's `index.html` and commit; then reload the live site and confirm the status pill appears. GitHub write credentials are not available in this workspace.

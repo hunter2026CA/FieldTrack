@@ -1,0 +1,10 @@
+'use strict';
+const fs = require('node:fs');
+const assert = require('node:assert/strict');
+const html = fs.readFileSync(require('node:path').join(__dirname, '..', 'index.html'), 'utf8');
+assert.match(html, /id="connectionStatus"[^>]*role="status"/, 'connection status element exists and is announced');
+assert.match(html, /header #connectionStatus\{display:inline-block!important/, 'mobile CSS explicitly overrides the .sub display:none rule');
+assert.match(html, /Map-first prototype v14\.5\.6/, 'visible app version is updated');
+assert.match(html, /window\.addEventListener\('online',updateConnectionStatus\)/, 'online event refreshes status');
+assert.match(html, /window\.addEventListener\('offline',updateConnectionStatus\)/, 'offline event refreshes status');
+console.log('Connection indicator is present, mobile-visible, and wired to online/offline events.');
