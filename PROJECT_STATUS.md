@@ -57,3 +57,12 @@ Run `node run-tests.cjs` from this directory. Legacy version-label assertions we
 - Verification: `node run-tests.cjs` — **27/27 passed**; JavaScript syntax checks for the inline app and service worker passed.
 - Not yet verified: GitHub Pages deployment path, iPhone Add to Home Screen/install behavior, service-worker activation/update lifecycle, and cold-start in airplane mode. User must upload/commit the package and perform device validation.
 - Scope correction: rut-map requirement is only Nova Scotia whitetail deer and moose; mule deer, blacktail deer and elk are excluded. No rut layers are implemented until licensed, defensible seasonal data is selected.
+
+## v14.5.5 — offline shell reliability and connection detection (2026-12-09)
+- Reworked service-worker precaching to resolve the app document and assets against `self.registration.scope`, so the cache keys are correct under the GitHub Pages `/FieldTrack/` project path.
+- The app document is now the required install asset; manifest/icon and external mapping libraries are best-effort so an optional CDN failure does not prevent the worker from installing.
+- Added install-time caching of the exact Leaflet, Esri Leaflet and MapLibre JS/CSS dependencies used by the app. Navigation falls back to the exact cached `index.html` URL when the network is unavailable.
+- Improved the header connection indicator with a same-origin no-store probe, online/offline event handling, and a 30-second refresh. This helps catch cases where iOS reports stale `navigator.onLine` state.
+- Basemap tiles, terrain/satellite imagery, Crown Land and weather remain network-only. This is still not downloadable offline map coverage; offline reopen can show the app shell and controls but not live map tiles/weather.
+- Verification: `node run-tests.cjs` — 27/27 source-level regression checks passed; `node --check sw.js` and inline app JavaScript syntax check passed.
+- Not verified: live GitHub Pages service-worker activation/cache behavior or iPhone Airplane Mode reopening. Requires user commit and device test. No GitHub credentials or persistent remote repo connection are available in this workspace.

@@ -70,7 +70,7 @@ button{cursor:pointer;font-weight:650}button.primary{background:var(--accent);co
 </style>
 </head>
 <body>
-<header><div><div class="brand">FIELD<span>TRACK</span></div><div class="sub">GPS speed • Wind forecast • Pins • Boundaries • Area measurement</div></div><div style="display:flex;flex-direction:column;align-items:flex-end;gap:3px"><span class="badge">Map-first prototype v14.5.4 • live GPS follow • drag-to-measure • free-data-first</span><span id="connectionStatus" class="sub" role="status" aria-live="polite">Checking connection…</span></div></header>
+<header><div><div class="brand">FIELD<span>TRACK</span></div><div class="sub">GPS speed • Wind forecast • Pins • Boundaries • Area measurement</div></div><div style="display:flex;flex-direction:column;align-items:flex-end;gap:3px"><span class="badge">Map-first prototype v14.5.5 • live GPS follow • drag-to-measure • free-data-first</span><span id="connectionStatus" class="sub" role="status" aria-live="polite">Checking connection…</span></div></header>
 <main>
 <aside>
  <div class="card"><h3>Map & terrain</h3>
@@ -212,10 +212,11 @@ button{cursor:pointer;font-weight:650}button.primary{background:var(--accent);co
 <script>
 // Define the DOM lookup helper before any event handlers use it.
 const $=id=>document.getElementById(id);
-// The PWA shell is cached for faster repeat loads. This does NOT cache basemap tiles.
-function updateConnectionStatus(){const el=$('connectionStatus');if(!el)return;el.textContent=navigator.onLine?'Online • map/weather need internet':'Offline • saved data stays on this device; basemap/weather may be unavailable';el.setAttribute('data-online',String(navigator.onLine));}
-window.addEventListener('online',updateConnectionStatus);window.addEventListener('offline',updateConnectionStatus);updateConnectionStatus();
-if('serviceWorker' in navigator && window.isSecureContext){window.addEventListener('load',()=>navigator.serviceWorker.register('./sw.js').catch(err=>console.warn('FieldTrack app-shell caching unavailable:',err)));}
+// Report browser connectivity, with a same-origin probe to catch stale iOS online state.
+let connectionCheckId=0;
+async function updateConnectionStatus(){const el=$('connectionStatus');if(!el)return;const checkId=++connectionCheckId;let online=!!navigator.onLine;if(online){try{const probe=new URL('./manifest.webmanifest?ftcheck='+Date.now(),document.baseURI);await fetch(probe.href,{method:'HEAD',cache:'no-store'});}catch(_){online=false;}}if(checkId!==connectionCheckId)return;el.textContent=online?'Online • map/weather need internet':'Offline • saved data stays on this device; basemap/weather may be unavailable';el.setAttribute('data-online',String(online));el.style.color=online?'#b8c4b5':'#f3ca72';}
+window.addEventListener('online',updateConnectionStatus);window.addEventListener('offline',updateConnectionStatus);updateConnectionStatus();window.setInterval(updateConnectionStatus,30000);
+if('serviceWorker' in navigator && window.isSecureContext){window.addEventListener('load',()=>navigator.serviceWorker.register('./sw.js',{scope:'./'}).then(()=>console.info('FieldTrack offline app shell registered.')).catch(err=>console.warn('FieldTrack app-shell caching unavailable:',err)));}
 const map=L.map('map');
 // Restore the last map position locally so hunters reopen the same property area.
 let initialView=null;try{initialView=JSON.parse(localStorage.getItem('fieldtrack-map-view')||'null')}catch(e){initialView=null}

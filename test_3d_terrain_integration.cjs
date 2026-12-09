@@ -41,7 +41,7 @@ assert.ok(demErrorHandler, 'missing MapLibre tile error handler');
 assert.doesNotMatch(demErrorHandler[1], /setMapMode\('2d'\)/, 'a single missing DEM tile must not force the entire 3D map back to 2D');
 assert.match(html, /The 2D map is still available/);
 assert.doesNotMatch(html, /demotiles\.maplibre\.org/);
-assert.match(html, /Map-first prototype v14\.5\.4/);
+assert.match(html, /Map-first prototype v14\.5\.5/);
 
 // Every literal DOM lookup in the main script must resolve to a unique element.
 const ids = [...html.matchAll(/\bid=["']([^"']+)["']/g)].map(match => match[1]);

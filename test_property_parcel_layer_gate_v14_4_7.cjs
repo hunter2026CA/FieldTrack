@@ -2,7 +2,7 @@
 const fs=require('node:fs');
 const assert=require('node:assert/strict');
 const html=fs.readFileSync(require('node:path').join(__dirname,'index.html'),'utf8');
-assert(/v14\.5\.4 • live GPS follow • (?:drag-to-measure • )?free-data-first/.test(html),'build label must identify v14.5.4');
+assert(/v14\.5\.5 • live GPS follow • (?:drag-to-measure • )?free-data-first/.test(html),'build label must identify v14.5.5');
 assert(!/togglePropertyParcels|PROPERTY_PARCEL_MAP_AUTHORIZED|PLAN_NSPRD_WM84\/MapServer/.test(html),'restricted paid parcel integration must be removed');
 assert(/toggleCrown/.test(html),'Crown Land overlay must remain available');
 assert(/ownershipFile/.test(html),'user-provided official boundary-file import must remain available');
