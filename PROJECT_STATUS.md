@@ -74,3 +74,10 @@ Run `node run-tests.cjs` from this directory. Legacy version-label assertions we
 - Updated existing version-label assertions to v14.5.6.
 - Local automated suite: **28/28 passed**.
 - Not yet deployed or tested on the user's iPhone. User must replace the repository-root `index.html` with this package's `index.html` and commit; then reload the live site and confirm the status pill appears. GitHub write credentials are not available in this workspace.
+
+## v14.5.7 — Map-first wind hunt overlay (2026-12-09)
+- Added a persistent, compact bottom Wind Analysis panel over the map with 7 selectable forecast days, hourly wind-direction arrows, wind speed in mph, and HuntZone/LandZone selectors.
+- Added GPS-centred 50/100/150/200-yard distance rings. Green rings show range; red highlighted arc segments rotate to the current modelled wind-FROM bearing.
+- The overlay follows live GPS position updates and refreshes direction when weather data updates. Hourly data uses Open-Meteo modelled wind; internet is required for forecast refresh.
+- Preserved existing compass, wind forecast, GPS, tracking, pins, property boundaries, harvest, and live yardage code.
+- Verification: `node run-tests.cjs` — 29/29 checks passed, including new `test_wind_hunt_overlay_v14_5_7.cjs`. Automated checks do not replace an iPhone visual/field test.
