@@ -71,5 +71,5 @@ assert.match(inline, /syncMapLibreOverlays\('measured-area'\)/);
 assert.match(inline, /syncMapLibreOverlays\('measure-line'\)/);
 assert.match(inline, /syncMapLibreOverlays\('imported'\)/);
 assert.match(inline, /syncMapLibreOverlays\('ownership'\)/);
-assert.match(html, /Map-first prototype v14\.5\.7/);
+assert.match(html, /Map-first prototype v14\.5\.8/);
 console.log('PASS: MapLibre overlay updates are animation-frame batched, source-specific, preserve full 3D handoff sync, and retain dirty changes made in 2D.');

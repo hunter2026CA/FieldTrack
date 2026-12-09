@@ -1,0 +1,11 @@
+const fs=require('fs'),assert=require('assert');
+const s=fs.readFileSync('index.html','utf8');
+for(const action of ['layers','tools','add','wind','locate']) assert(s.includes(`data-action="${action}"`),`missing ${action} bottom control`);
+assert(/grid-template-columns:1fr 1fr 1\.35fr 1fr 1fr/.test(s),'five-control floating bottom row missing');
+assert(/data-action="add"[\s\S]*?background:#ffad24/.test(s),'large orange add pin button missing');
+assert(s.includes('id="windPanelToggle"')&&s.includes("classList.toggle('is-minimized')"),'wind panel minimize/expand interaction missing');
+assert(s.includes("list.querySelectorAll('[data-hour-index]')")&&s.includes('setWindHuntBearing(direction)'),'hourly selection does not update wind-facing hunt-zone overlay');
+assert(s.includes('aria-pressed="false"')&&s.includes("x.setAttribute('aria-pressed',String(active))"),'hourly selection accessibility state missing');
+const ids=[...s.matchAll(/\bid="([^\"]+)"/g)].map(x=>x[1]);assert.equal(ids.length,new Set(ids).size,'duplicate IDs');
+const js=s.slice(s.lastIndexOf('<script>')+8,s.lastIndexOf('</script>'));require('child_process').execFileSync(process.execPath,['--check','-'],{input:js});
+console.log('PASS: screenshot-style five-button bottom bar, central orange add pin, collapsible Wind Analysis, interactive hourly wind-to-map update, unique IDs and inline JS syntax.');

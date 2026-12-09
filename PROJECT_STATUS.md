@@ -81,3 +81,13 @@ Run `node run-tests.cjs` from this directory. Legacy version-label assertions we
 - The overlay follows live GPS position updates and refreshes direction when weather data updates. Hourly data uses Open-Meteo modelled wind; internet is required for forecast refresh.
 - Preserved existing compass, wind forecast, GPS, tracking, pins, property boundaries, harvest, and live yardage code.
 - Verification: `node run-tests.cjs` — 29/29 checks passed, including new `test_wind_hunt_overlay_v14_5_7.cjs`. Automated checks do not replace an iPhone visual/field test.
+
+## v14.5.8 — screenshot-style bottom controls and interactive wind panel (2026-12-09)
+- Replaced the six-tab bottom strip with five floating map controls matching the user's reference screenshots: Layers, Tools, large orange Add Pin, Wind, and Locate.
+- Moved the former navigation destinations into the Tools panel; the Layers control opens the existing Land/layer controls. Existing hidden map actions remain wired to the same controls to preserve behavior.
+- Removed the old top-row quick-control strip from the visible map layout.
+- Added a Minimize/Expand control to Wind Analysis. Minimized state leaves a compact wind summary bar above the floating bottom controls.
+- Converted hourly forecast entries into accessible selectable buttons. Selecting an hour updates the displayed selected-hour wind speed/direction and rotates the map's red wind-facing HuntZone sector.
+- Preserved existing GPS, live GPS follow, saved stands/pins, boundaries, Crown Land, elevation, harvest, and drag-to-measure implementation.
+- Verification: `node run-tests.cjs` — **30/30 source-level checks passed**, including a new regression test for the five-button layout, panel collapse, and hourly wind-to-map interaction. This does not replace iPhone visual/field testing.
+- Not implemented in this build: Nova Scotia whitetail and moose rut-map overlays. Those still require a defensible, licensed data source before functional layers can be honestly supplied.
