@@ -2,7 +2,7 @@ const fs = require('node:fs');
 const assert = require('node:assert/strict');
 const html = fs.readFileSync(new URL('./index.html', `file://${__filename}`), 'utf8');
 const inline = [...html.matchAll(/<script(?:\s[^>]*)?>([\s\S]*?)<\/script>/gi)].map(m => m[1]).filter(s => s.trim()).join('\n');
-assert.match(html, /Map-first prototype v14\.5\.8/);
+assert.match(html, /Map-first prototype v14\.5\.10/);
 assert.match(inline, /const FIELDTRACK_OVERVIEW_ZOOM=7/);
 assert.match(inline, /const targetPitch=overview\?28:45/);
 assert.match(inline, /map3dMap\.on\('zoomend',\(\)=>\{apply3DZoomProfile\(true\)/);

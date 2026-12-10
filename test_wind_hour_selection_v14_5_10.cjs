@@ -1,0 +1,11 @@
+const fs=require('fs'),assert=require('assert');
+const s=fs.readFileSync('index.html','utf8');
+assert(s.includes('let windHuntLocation=null,windHuntBearing=null,windHuntLayer=null,windHourlyData=null,windSelectedDay=0,windSelectedHourIndex=null,windZone=\'hunt\';'),'selected hour state missing');
+assert(s.includes('function applySelectedWindHour(i)'),'single selected-hour handler missing');
+assert(s.includes('setWindHuntBearing(direction)'),'selected hour must rotate map wind sector');
+assert(s.includes('windSelectedHourIndex=i'),'selected hour must be retained');
+assert(s.includes("windSelectedDay=Number(b.dataset.day);windSelectedHourIndex=null;renderWindHourly()"),'changing forecast day must clear stale selected hour');
+assert(s.includes("windZone==='hunt'?'HuntZone scent direction':'LandZone waterfowl approach'"),'zone-specific selected-hour status missing');
+assert(s.includes('windSelectedHourIndex!==null&&time[windSelectedHourIndex]?.startsWith(chosen)'),'selection must stay highlighted when the same forecast day is redrawn');
+const js=s.slice(s.lastIndexOf('<script>')+8,s.lastIndexOf('</script>'));require('child_process').execFileSync(process.execPath,['--check','-'],{input:js});
+console.log('PASS: selected forecast hour is retained/highlighted, updates wind-bearing map sector and summary, and changing days clears stale selection.');

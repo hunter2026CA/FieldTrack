@@ -91,3 +91,12 @@ Run `node run-tests.cjs` from this directory. Legacy version-label assertions we
 - Preserved existing GPS, live GPS follow, saved stands/pins, boundaries, Crown Land, elevation, harvest, and drag-to-measure implementation.
 - Verification: `node run-tests.cjs` — **30/30 source-level checks passed**, including a new regression test for the five-button layout, panel collapse, and hourly wind-to-map interaction. This does not replace iPhone visual/field testing.
 - Not implemented in this build: Nova Scotia whitetail and moose rut-map overlays. Those still require a defensible, licensed data source before functional layers can be honestly supplied.
+
+## v14.5.10 — selected-hour wind state and summary
+- Started from the latest available Library package named v14.5.9 compact-header; its embedded app was still labelled v14.5.8, so the build identity is now consistently v14.5.10.
+- Hardened hourly wind selection into one shared handler: selecting an hour updates the map's red wind-facing sector, selected-hour speed/direction/time summary, and accessible selected state.
+- The selected hour remains highlighted when the panel redraws for the same forecast day; switching days clears the prior hour so a stale time cannot be shown as selected.
+- HuntZone/LandZone changes now redraw the current selected-hour status using the selected zone's purpose.
+- Existing minimize/expand control remains, with the compact header retaining the current selected-hour wind summary.
+- Verification: `node run-tests.cjs` — **31/31 source-level checks passed**, including a new selected-hour regression test. No iPhone interaction test has been performed in this run.
+- Deployment: no authenticated GitHub write access. User must upload the package's repository-root `index.html` (and supporting files if prompted) and commit it. Existing rut maps remain unimplemented pending a defensible, licensed Nova Scotia whitetail/moose data source.
