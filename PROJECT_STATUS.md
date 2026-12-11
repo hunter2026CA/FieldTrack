@@ -100,3 +100,11 @@ Run `node run-tests.cjs` from this directory. Legacy version-label assertions we
 - Existing minimize/expand control remains, with the compact header retaining the current selected-hour wind summary.
 - Verification: `node run-tests.cjs` — **31/31 source-level checks passed**, including a new selected-hour regression test. No iPhone interaction test has been performed in this run.
 - Deployment: no authenticated GitHub write access. User must upload the package's repository-root `index.html` (and supporting files if prompted) and commit it. Existing rut maps remain unimplemented pending a defensible, licensed Nova Scotia whitetail/moose data source.
+
+
+## v14.5.11 — menu stability and LandZone waterfowl approach
+- Fixed panel restoration so only original sidebar cards are moved back; the temporary Tools card no longer gets appended into the hidden sidebar.
+- Layers now toggles its panel closed when tapped again. Tools now toggles closed when tapped again and opens a clean panel after other panels.
+- LandZone now replaces the red wind-facing sector with three animated waterfowl markers approaching the hunter from the selected wind-FROM side. HuntZone retains its red wind/scent sector. Switching zones redraws the map overlay immediately.
+- Added `test_menu_landzone_v14_5_11.cjs`. Full local regression suite: **32/32 passed**. JavaScript syntax is checked by the suite.
+- Not yet verified on iPhone or on GitHub Pages. This package is based on the latest available v14.5.10 ZIP; no authenticated GitHub write access is available here. User must upload/commit the package contents, then test repeated Layers/Tools taps and LandZone on device.
