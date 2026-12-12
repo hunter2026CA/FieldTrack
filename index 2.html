@@ -75,7 +75,7 @@ button{cursor:pointer;font-weight:650}button.primary{background:var(--accent);co
 /* Map-first wind hunt overlay: distance rings and live wind-facing sectors. */
 #windHuntOverlay{position:fixed;z-index:980;left:10px;right:10px;bottom:calc(112px + env(safe-area-inset-bottom));pointer-events:none;display:flex;justify-content:center}
 #windHuntPanel{pointer-events:auto;width:min(100%,520px);max-height:34dvh;overflow:auto;background:#142018ed;border:1px solid #71875f;border-radius:14px;padding:9px 11px;box-shadow:0 4px 18px #000b;backdrop-filter:blur(8px)}
-.wind-quick-zones{display:flex;gap:5px;margin-top:5px}.wind-quick-zones button{width:auto;margin:0;padding:3px 9px;font-size:10px;border:1px solid #71875f;background:#1b2b20;color:#e8f0e4}.wind-quick-zones button.active{background:#a7d36b;color:#172014;border-color:#a7d36b}#windHuntPanel .wind-panel-head{display:flex;align-items:center;justify-content:space-between;gap:8px}#windPanelToggle{width:auto;flex:0 0 auto;margin:0;padding:5px 9px;font-size:11px;background:#2a3c2c}#windHuntPanel.is-minimized{width:auto;max-width:100%;padding:8px 12px}#windHuntPanel.is-minimized .wind-panel-content{display:none}#windHuntPanel.is-minimized .wind-panel-head{gap:12px}.ft-land-bird{display:block;width:48px;height:48px;filter:drop-shadow(0 2px 2px #111);transform:rotate(var(--ft-rotate)) scale(var(--ft-scale));animation:ftBirdApproach 2s ease-in-out infinite;transform-origin:center}.ft-land-bird svg{display:block;width:100%;height:100%}.ft-land-wind-cue{display:flex;flex-direction:column;align-items:center;gap:1px;padding:4px 6px;border-radius:8px;background:#10212be8;border:1px solid #39c3df;color:#eafaff;font-size:9px;font-weight:800;line-height:1.1;text-align:center;white-space:nowrap;text-shadow:0 1px 2px #111}.ft-land-wind-cue b{display:block;color:#39c3df;font-size:25px;line-height:22px;text-shadow:0 1px 3px #111}.ft-land-wind-cue small{font-size:8px;font-weight:600}@keyframes ftBirdApproach{0%{translate:0 9px;opacity:.55}55%{opacity:1}100%{translate:0 -5px;opacity:.95}}
+.wind-quick-zones{display:flex;gap:5px;margin-top:5px}.wind-quick-zones button{width:auto;margin:0;padding:3px 9px;font-size:10px;border:1px solid #71875f;background:#1b2b20;color:#e8f0e4}.wind-quick-zones button.active{background:#a7d36b;color:#172014;border-color:#a7d36b}#windHuntPanel .wind-panel-head{display:flex;align-items:center;justify-content:space-between;gap:8px}#windPanelToggle{width:auto;flex:0 0 auto;margin:0;padding:5px 9px;font-size:11px;background:#2a3c2c}#windHuntPanel.is-minimized{width:auto;max-width:100%;padding:8px 12px}#windHuntPanel.is-minimized .wind-panel-content{display:none}#windHuntPanel.is-minimized .wind-panel-head{gap:12px}.ft-land-bird{display:block;width:44px;height:44px;filter:drop-shadow(0 2px 2px #101810);transform:rotate(var(--ft-rotate)) scale(var(--ft-scale));transform-origin:center}.ft-land-bird svg{display:block;width:100%;height:100%;overflow:visible}.ft-land-wind-arrow{display:block;width:24px;height:150px;filter:drop-shadow(0 1px 2px #123)}.ft-land-wind-arrow svg{display:block;width:100%;height:100%;overflow:visible}.ft-land-ring-label{color:#f5f7f7;text-shadow:0 1px 3px #111,0 0 4px #111;font-size:11px;font-weight:850;white-space:nowrap}.ft-land-arc{stroke-linecap:round}@keyframes ftBirdApproach{0%{opacity:.9}100%{opacity:1}}
 #windHuntPanel h3{margin:0;font-size:12px;letter-spacing:.5px}
 #windHuntPanel .wind-day-tabs{display:flex;gap:5px;overflow-x:auto;margin:7px 0}
 #windHuntPanel .wind-day-tabs button{flex:0 0 auto;width:auto;min-width:48px;margin:0;padding:6px 8px;font-size:11px}
@@ -92,7 +92,7 @@ button{cursor:pointer;font-weight:650}button.primary{background:var(--accent);co
 </style>
 </head>
 <body>
-<header><div><div class="brand">FIELD<span>TRACK</span></div><div class="sub">Map-first prototype v14.5.13 • floating map controls • collapsible wind analysis • live GPS follow • drag-to-measure • free-data-first</div></div><div style="display:flex;flex-direction:column;align-items:flex-end;gap:3px"><span class="badge" title="FieldTrack version 14.5.13">v14.5.13</span><span id="connectionStatus" class="sub" role="status" aria-live="polite">Checking connection…</span></div></header>
+<header><div><div class="brand">FIELD<span>TRACK</span></div><div class="sub">Map-first prototype v14.5.14 • floating map controls • collapsible wind analysis • live GPS follow • drag-to-measure • free-data-first</div></div><div style="display:flex;flex-direction:column;align-items:flex-end;gap:3px"><span class="badge" title="FieldTrack version 14.5.14">v14.5.14</span><span id="connectionStatus" class="sub" role="status" aria-live="polite">Checking connection…</span></div></header>
 <main>
 <aside>
  <div class="card"><h3>Map & terrain</h3>
@@ -604,7 +604,45 @@ function updateGpsSignal(accuracy,timestamp=latestGpsFixAt,state=null){
 }
 let windHuntLocation=null,windHuntBearing=null,windHuntLayer=null,windHourlyData=null,windSelectedDay=0,windSelectedHourIndex=null,windZone='hunt';
 function windDestination(lat,lng,bearing,meters){const R=6371000,br=bearing*Math.PI/180,p1=lat*Math.PI/180,l1=lng*Math.PI/180,d=meters/R;const p2=Math.asin(Math.sin(p1)*Math.cos(d)+Math.cos(p1)*Math.sin(d)*Math.cos(br));const l2=l1+Math.atan2(Math.sin(br)*Math.sin(d)*Math.cos(p1),Math.cos(d)-Math.sin(p1)*Math.sin(p2));return [p2*180/Math.PI,((l2*180/Math.PI+540)%360)-180]}
-function drawWindHuntOverlay(){if(!window.L||!windHuntLocation||!Number.isFinite(windHuntBearing))return;if(windHuntLayer)map.removeLayer(windHuntLayer);windHuntLayer=L.layerGroup().addTo(map);const center=[windHuntLocation.lat,windHuntLocation.lng];[50,100,150,200].forEach(yards=>{const radius=yards*.9144;L.circle(center,{radius,color:'#69b96a',weight:2,opacity:.9,fill:false,interactive:false}).addTo(windHuntLayer);const labelPoint=windDestination(center[0],center[1],225,radius);L.marker(labelPoint,{interactive:false,keyboard:false,icon:L.divIcon({className:'',html:`<span class="ft-wind-ring-label">${yards} yd</span>`,iconSize:[48,16],iconAnchor:[24,8]})}).addTo(windHuntLayer);});const from=normalizeBearing(windHuntBearing);if(windZone==='land'){/* windHuntBearing is the meteorological FROM bearing. Birds stage downwind (FROM+180) and fly toward the wind source (FROM). */const birdSvg=`<svg viewBox="0 0 64 64" aria-hidden="true"><path d="M31 8c-2 9-3 17-2 23-8-3-17-12-25-13 5 10 13 18 25 23l-5 14 8-7 8 7-5-14c12-5 20-13 25-23-8 1-17 10-25 13 1-6 0-14-4-23z" fill="#f4f1df" stroke="#17251c" stroke-width="2.2" stroke-linejoin="round"/><path d="M29 30l3-7 4 7-4 16z" fill="#38483b"/><circle cx="34" cy="18" r="2" fill="#17251c"/></svg>`;const formation=[{d:58,o:0,z:1.15},{d:91,o:-19,z:1.02},{d:91,o:19,z:1.02},{d:132,o:-39,z:.96},{d:132,o:0,z:1.08},{d:132,o:39,z:.96}];formation.forEach((bird,i)=>{const bearing=normalizeBearing(from+180+bird.o),pos=windDestination(center[0],center[1],bearing,bird.d*.9144),html=`<span class="ft-land-bird" style="--ft-rotate:${from}deg;--ft-scale:${bird.z};animation-delay:${i*.13}s" aria-label="Waterfowl flying into the wind toward the hunter">${birdSvg}</span>`,icon=L.divIcon({className:'',html,iconSize:[48,48],iconAnchor:[24,24]});L.marker(pos,{icon,interactive:false,keyboard:false,zIndexOffset:500}).addTo(windHuntLayer)});/* One authoritative wind-flow cue: arrow points DOWNWIND, opposite the FROM bearing. */const flow=normalizeBearing(from+180),flowPos=windDestination(center[0],center[1],from,178*.9144),flowHtml=`<span class="ft-land-wind-cue"><span>WIND FROM ${cardinal16(from)}</span><b style="transform:rotate(${flow}deg)">↑</b><small>blowing ${cardinal16(flow)}</small></span>`,flowIcon=L.divIcon({className:'',html:flowHtml,iconSize:[94,58],iconAnchor:[47,29]});L.marker(flowPos,{icon:flowIcon,interactive:false,keyboard:false}).addTo(windHuntLayer)}else{const sectorStart=from-28,sectorEnd=from+28;[50,100,150,200].forEach(yards=>{const pts=[];for(let b=sectorStart;b<=sectorEnd;b+=4)pts.push(windDestination(center[0],center[1],b,yards*.9144));L.polyline(pts,{color:'#ed594d',weight:5,opacity:.95,interactive:false}).addTo(windHuntLayer)})}L.circleMarker(center,{radius:7,color:'#fff',weight:2,fillColor:'#2878c8',fillOpacity:1,interactive:false}).addTo(windHuntLayer);}
+function drawWindHuntOverlay(){
+ if(!window.L||!windHuntLocation||!Number.isFinite(windHuntBearing))return;
+ if(windHuntLayer)map.removeLayer(windHuntLayer);
+ windHuntLayer=L.layerGroup().addTo(map);
+ const center=[windHuntLocation.lat,windHuntLocation.lng],from=normalizeBearing(windHuntBearing),land=windZone==='land';
+ // Reference-style range rings: muted grey in LandZone, green in HuntZone.
+ [50,100,150,200].forEach(yards=>{
+  const radius=yards*.9144;
+  L.circle(center,{radius,color:land?'#d7e0e4':'#69b96a',weight:land?3:2,opacity:land?.72:.9,fill:land,fillColor:'#dce5e9',fillOpacity:land?.035:0,interactive:false}).addTo(windHuntLayer);
+  const labelPoint=windDestination(center[0],center[1],land?180:225,radius);
+  L.marker(labelPoint,{interactive:false,keyboard:false,icon:L.divIcon({className:'',html:`<span class="${land?'ft-land-ring-label':'ft-wind-ring-label'}">${yards}</span>`,iconSize:[42,16],iconAnchor:[21,8]})}).addTo(windHuntLayer);
+ });
+ if(land){
+  // windHuntBearing is the meteorological FROM bearing. FROM is the source bearing; birds stage downwind
+  // (FROM + 180) and point/advance upwind toward the hunter (FROM).
+  const birdSvg=`<svg viewBox="0 0 64 64" aria-hidden="true"><path d="M31 5c-1 5-1 9 1 13 1 2 3 3 6 4 5 2 8 6 8 11-4-2-8-3-13-3-8 0-15 4-22 10 6-2 11-2 16 0-4 4-8 9-11 16 8-5 14-9 19-15 5 6 11 10 19 15-3-7-7-12-11-16 5-2 10-2 16 0-7-6-14-10-22-10 0-5-1-9-4-12-2-2-3-5-2-13z" fill="#ef4b50" stroke="#8d2029" stroke-width="1.8" stroke-linejoin="round"/><path d="M35 21c-3 5-5 10-5 15-5 3-10 7-15 12 9-4 15-5 17-5 3 0 9 1 18 5-5-5-10-9-15-12 0-5-1-10-3-15z" fill="#c92f3b"/><circle cx="36" cy="17" r="1.7" fill="#fff"/></svg>`;
+  const formation=[{d:58,o:0,z:1.12},{d:94,o:-24,z:1.02},{d:94,o:24,z:1.02},{d:132,o:-49,z:.96},{d:132,o:49,z:.96},{d:166,o:-72,z:.9},{d:166,o:72,z:.9}];
+  formation.forEach((bird,i)=>{
+   const pos=windDestination(center[0],center[1],normalizeBearing(from+180+bird.o),bird.d*.9144);
+   const html=`<span class="ft-land-bird" style="--ft-rotate:${from}deg;--ft-scale:${bird.z}" aria-label="Waterfowl flying upwind toward the hunter">${birdSvg}</span>`;
+   L.marker(pos,{icon:L.divIcon({className:'',html,iconSize:[44,44],iconAnchor:[22,22]}),interactive:false,keyboard:false,zIndexOffset:500}).addTo(windHuntLayer);
+  });
+  // Three parallel wind-flow arrows, aligned to the selected hour's actual bearing.
+  // Their arrowheads point DOWNWIND, opposite the meteorological FROM bearing.
+  const arrowSvg=`<svg viewBox="0 0 24 150" aria-hidden="true"><path d="M12 3V132" stroke="#39c5e5" stroke-width="3.2" stroke-linecap="round"/><path d="M4 119L12 145 20 119" fill="none" stroke="#39c5e5" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"/></svg>`;
+  [-34,0,34].forEach((offset,i)=>{
+   const axis=windDestination(center[0],center[1],normalizeBearing(from-90),offset*.9144);
+   const pos=windDestination(axis[0],axis[1],from,112*.9144);
+   const html=`<span class="ft-land-wind-arrow" style="transform:rotate(${from}deg)" aria-label="Wind blowing ${cardinal16(from+180)}"><svg viewBox="0 0 24 150">${arrowSvg.match(/<path[\s\S]*<\/path>/)?.[0]||''}</svg></span>`;
+   L.marker(pos,{icon:L.divIcon({className:'',html,iconSize:[24,150],iconAnchor:[12,75]}),interactive:false,keyboard:false,zIndexOffset:250+i}).addTo(windHuntLayer);
+  });
+  // Orange downwind staging arc behind the formation, matching the reference layout.
+  const arc=[];for(let b=from+180-42;b<=from+180+42;b+=3)arc.push(windDestination(center[0],center[1],normalizeBearing(b),184*.9144));
+  L.polyline(arc,{color:'#d9784e',weight:12,opacity:.82,lineCap:'round',lineJoin:'round',interactive:false}).addTo(windHuntLayer);
+ }else{
+  const sectorStart=from-28,sectorEnd=from+28;[50,100,150,200].forEach(yards=>{const pts=[];for(let b=sectorStart;b<=sectorEnd;b+=4)pts.push(windDestination(center[0],center[1],b,yards*.9144));L.polyline(pts,{color:'#ed594d',weight:5,opacity:.95,interactive:false}).addTo(windHuntLayer)});
+ }
+ L.circleMarker(center,{radius:7,color:'#fff',weight:2,fillColor:'#2878c8',fillOpacity:1,interactive:false}).addTo(windHuntLayer);
+}
 function setWindHuntLocation(lat,lng){windHuntLocation={lat:Number(lat),lng:Number(lng)};drawWindHuntOverlay()}
 function setWindHuntBearing(degrees){if(degrees==null||!Number.isFinite(Number(degrees)))return;windHuntBearing=normalizeBearing(degrees);drawWindHuntOverlay();$('windHuntCurrent').textContent=`Wind FROM ${Math.round(windHuntBearing)}°`}
 function applySelectedWindHour(i){

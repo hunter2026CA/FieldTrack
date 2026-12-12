@@ -454,3 +454,11 @@ The map location marker previously moved only when a one-shot location request w
 
 ## v14.5.3 measurement label
 The v14.5.2 code wrote the live distance only to #rangeText in the side panel. That panel is hidden in the mobile map-first layout. v14.5.3 adds a permanent Leaflet tooltip at the midpoint of the measured line, styled for contrast and updated during pointer movement. The existing side-panel text remains for desktop.
+
+## v14.5.14 LandZone reference-layout update — 2026-12-12
+
+- Reworked LandZone to follow the user's second reference screenshot: muted grey distance rings with 50/100/150/200 labels, three parallel blue wind-flow arrows, an upwind-facing seven-bird V formation, and an orange downwind staging arc.
+- Wind arrows use the selected forecast hour's meteorological FROM bearing and point in the opposite (downwind) direction. Bird markers are staged downwind and their heads face toward the FROM bearing (upwind, toward the hunter).
+- HuntZone styling and its wind-facing sector were left separate from LandZone styling.
+- Updated the service-worker shell cache identifier and build label to v14.5.14.
+- Verification: `node run-tests.cjs` passes 34/34 source-level regression checks; ZIP archive integrity check passes. These checks do not replace a live iPhone visual check of the map projection, marker scale, or appearance.

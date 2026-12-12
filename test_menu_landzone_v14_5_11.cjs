@@ -6,12 +6,12 @@ assert(s.includes("panel.dataset.view='tools'"),'Tools panel must have an explic
 assert(s.includes("panel.dataset.view==='tools'){openTab('map');return}"),'repeated Tools selection must close Tools');
 assert(s.includes("[...panel.querySelectorAll('.card[data-return-card=\"true\"]')].forEach(c=>aside.appendChild(c))"),'only cards moved from the sidebar may be restored; transient Tools card must not leak into sidebar');
 assert(s.includes("c.dataset.returnCard='true'"),'moved sidebar cards must be marked for restoration');
-assert(s.includes("if(windZone==='land')"),'LandZone must render its own waterfowl overlay');
-assert(s.includes('ft-land-bird'),'LandZone must show animated bird markers');
+assert(s.includes("land=windZone==='land'"),'LandZone must render its own waterfowl overlay');
+assert(s.includes('ft-land-bird'),'LandZone must show bird markers');
 assert(s.includes('wind-quick-zones'),'Hunt/Land selector must remain visible in the minimized panel header');
 assert(s.includes('function selectWindZone(zone)'),'both zone selectors must share one state/update handler');
 assert(s.includes("$('windZoneTitle').textContent=zone==='land'?'LANDZONE':'HUNTZONE'"),'compact header must show the currently selected zone');
-assert(s.includes('Waterfowl flying into the wind toward the hunter'),'bird markers must be labelled as approaching the hunter');
+assert(s.includes('Waterfowl flying upwind toward the hunter'),'bird markers must be labelled as approaching the hunter');
 assert(s.includes('drawWindHuntOverlay();document.querySelectorAll(\'#windHuntPanel [data-zone]\')'),'switching HuntZone/LandZone must redraw map overlay');
 const js=s.slice(s.lastIndexOf('<script>')+8,s.lastIndexOf('</script>'));require('child_process').execFileSync(process.execPath,['--check','-'],{input:js});
 console.log('PASS: Layers and Tools panels have explicit toggle/restore behavior; LandZone swaps the red sector for animated inward-flying waterfowl markers.');

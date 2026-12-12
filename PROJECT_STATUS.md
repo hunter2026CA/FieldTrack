@@ -115,3 +115,7 @@ Run `node run-tests.cjs` from this directory. Legacy version-label assertions we
 - This is a usability fix for selecting/confirming LandZone while the panel is collapsed. It does not claim iPhone visual verification of bird rendering.
 - Verification: full regression suite and JavaScript syntax checks are recorded below; package archive integrity also checked. No authenticated GitHub deployment access is available.
 - Final verification result: `node run-tests.cjs` — **32/32 passed**. `node --check sw.js` passed; inline application script syntax is included in the suite. ZIP integrity checked after packaging.
+
+## Latest LandZone build: v14.5.14
+
+The LandZone map overlay was adjusted to the user's supplied reference layout: grey range rings, parallel blue downwind arrows, red waterfowl silhouettes in an upwind-facing V formation, and an orange downwind staging arc. Build label and service-worker shell cache are v14.5.14. Automated regression suite: 34/34 passed. Still requires on-device visual validation; do not describe it as confirmed visually until the user checks the deployed build.
