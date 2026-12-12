@@ -5,7 +5,7 @@ assert(s.includes('windHuntBearing is the meteorological FROM bearing'),'wind di
 assert(s.includes('normalizeBearing(from+bird.o)'),'birds must stage on wind-source side, opposite the wind arrows');
 assert(s.includes('--ft-rotate:${from}deg'),'bird silhouettes must face into wind FROM bearing');
 assert(s.includes('Waterfowl flying upwind toward the hunter'),'accessible description must describe into-wind flight');
-assert(s.includes('<svg viewBox=\"0 0 64 64\"'),'birds must use inline silhouette artwork');
+assert(s.includes('<svg viewBox=\"0 0 80 80\"'),'birds must use inline silhouette artwork');
 assert(s.includes('[-34,0,34].forEach'),'three reference-style wind arrows must be present');
 assert(s.includes('const downwindBearing=normalizeBearing(from+180)'),'wind arrows must point upwind toward GPS');
 assert(s.includes('downwindBearing,200*.9144') && s.includes('downwindBearing,50*.9144'),'wind arrows must run from 200 yd to 50 yd on opposite/downwind side');

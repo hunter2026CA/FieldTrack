@@ -92,7 +92,7 @@ button{cursor:pointer;font-weight:650}button.primary{background:var(--accent);co
 </style>
 </head>
 <body>
-<header><div><div class="brand">FIELD<span>TRACK</span></div><div class="sub">Map-first prototype v14.5.16 • floating map controls • collapsible wind analysis • live GPS follow • drag-to-measure • free-data-first</div></div><div style="display:flex;flex-direction:column;align-items:flex-end;gap:3px"><span class="badge" title="FieldTrack version 14.5.16">v14.5.16</span><span id="connectionStatus" class="sub" role="status" aria-live="polite">Checking connection…</span></div></header>
+<header><div><div class="brand">FIELD<span>TRACK</span></div><div class="sub">Map-first prototype v14.5.17 • floating map controls • collapsible wind analysis • live GPS follow • drag-to-measure • free-data-first</div></div><div style="display:flex;flex-direction:column;align-items:flex-end;gap:3px"><span class="badge" title="FieldTrack version 14.5.17">v14.5.17</span><span id="connectionStatus" class="sub" role="status" aria-live="polite">Checking connection…</span></div></header>
 <main>
 <aside>
  <div class="card"><h3>Map & terrain</h3>
@@ -619,7 +619,16 @@ function drawWindHuntOverlay(){
  if(land){
   // windHuntBearing is the meteorological FROM bearing. FROM is the source bearing; birds stage downwind
   // (FROM + 180) and point/advance upwind toward the hunter (FROM).
-  const birdSvg=`<svg viewBox="0 0 64 64" aria-hidden="true"><path d="M31 5c-1 5-1 9 1 13 1 2 3 3 6 4 5 2 8 6 8 11-4-2-8-3-13-3-8 0-15 4-22 10 6-2 11-2 16 0-4 4-8 9-11 16 8-5 14-9 19-15 5 6 11 10 19 15-3-7-7-12-11-16 5-2 10-2 16 0-7-6-14-10-22-10 0-5-1-9-4-12-2-2-3-5-2-13z" fill="#ef4b50" stroke="#8d2029" stroke-width="1.8" stroke-linejoin="round"/><path d="M35 21c-3 5-5 10-5 15-5 3-10 7-15 12 9-4 15-5 17-5 3 0 9 1 18 5-5-5-10-9-15-12 0-5-1-10-3-15z" fill="#c92f3b"/><circle cx="36" cy="17" r="1.7" fill="#fff"/></svg>`;
+  // Clear top-down waterfowl silhouette: pointed bill/head at the TOP marks
+  // direction of travel; broad separated wings and trailing tail make flight
+  // direction readable even at small map sizes.
+  const birdSvg=`<svg viewBox="0 0 80 80" aria-hidden="true" focusable="false">
+   <path d="M39 3 L43 11 L42 18 C47 21 51 25 54 31 L73 49 L77 58 L68 57 L54 48 L50 61 L45 69 L40 61 L35 69 L30 61 L26 48 L12 57 L3 58 L7 49 L26 31 C29 25 33 21 38 18 L37 11 Z" fill="#e94349" stroke="#801c25" stroke-width="2.2" stroke-linejoin="round"/>
+   <path d="M39 3 L40 0 L43 11 L40 15 L37 11 Z" fill="#f5f5f2" stroke="#801c25" stroke-width="1.2"/>
+   <path d="M39 20 C34 29 33 42 36 55 L40 65 L44 55 C47 42 46 29 41 20 Z" fill="#b92532" stroke="#801c25" stroke-width="1.2"/>
+   <path d="M28 32 L12 49 L26 43 L34 35 M52 32 L68 49 L54 43 L46 35" fill="none" stroke="#ff9b91" stroke-width="2.4" stroke-linecap="round"/>
+   <circle cx="38" cy="17" r="1.5" fill="#fff"/><circle cx="42" cy="17" r="1.5" fill="#fff"/>
+  </svg>`;
   const formation=[{d:58,o:0,z:1.12},{d:94,o:-24,z:1.02},{d:94,o:24,z:1.02},{d:132,o:-49,z:.96},{d:132,o:49,z:.96},{d:166,o:-72,z:.9},{d:166,o:72,z:.9}];
   formation.forEach((bird,i)=>{
    const pos=windDestination(center[0],center[1],normalizeBearing(from+bird.o),bird.d*.9144);
