@@ -92,7 +92,7 @@ button{cursor:pointer;font-weight:650}button.primary{background:var(--accent);co
 </style>
 </head>
 <body>
-<header><div><div class="brand">FIELD<span>TRACK</span></div><div class="sub">Map-first prototype v14.5.15 • floating map controls • collapsible wind analysis • live GPS follow • drag-to-measure • free-data-first</div></div><div style="display:flex;flex-direction:column;align-items:flex-end;gap:3px"><span class="badge" title="FieldTrack version 14.5.15">v14.5.15</span><span id="connectionStatus" class="sub" role="status" aria-live="polite">Checking connection…</span></div></header>
+<header><div><div class="brand">FIELD<span>TRACK</span></div><div class="sub">Map-first prototype v14.5.16 • floating map controls • collapsible wind analysis • live GPS follow • drag-to-measure • free-data-first</div></div><div style="display:flex;flex-direction:column;align-items:flex-end;gap:3px"><span class="badge" title="FieldTrack version 14.5.16">v14.5.16</span><span id="connectionStatus" class="sub" role="status" aria-live="polite">Checking connection…</span></div></header>
 <main>
 <aside>
  <div class="card"><h3>Map & terrain</h3>
@@ -622,26 +622,26 @@ function drawWindHuntOverlay(){
   const birdSvg=`<svg viewBox="0 0 64 64" aria-hidden="true"><path d="M31 5c-1 5-1 9 1 13 1 2 3 3 6 4 5 2 8 6 8 11-4-2-8-3-13-3-8 0-15 4-22 10 6-2 11-2 16 0-4 4-8 9-11 16 8-5 14-9 19-15 5 6 11 10 19 15-3-7-7-12-11-16 5-2 10-2 16 0-7-6-14-10-22-10 0-5-1-9-4-12-2-2-3-5-2-13z" fill="#ef4b50" stroke="#8d2029" stroke-width="1.8" stroke-linejoin="round"/><path d="M35 21c-3 5-5 10-5 15-5 3-10 7-15 12 9-4 15-5 17-5 3 0 9 1 18 5-5-5-10-9-15-12 0-5-1-10-3-15z" fill="#c92f3b"/><circle cx="36" cy="17" r="1.7" fill="#fff"/></svg>`;
   const formation=[{d:58,o:0,z:1.12},{d:94,o:-24,z:1.02},{d:94,o:24,z:1.02},{d:132,o:-49,z:.96},{d:132,o:49,z:.96},{d:166,o:-72,z:.9},{d:166,o:72,z:.9}];
   formation.forEach((bird,i)=>{
-   const pos=windDestination(center[0],center[1],normalizeBearing(from+180+bird.o),bird.d*.9144);
+   const pos=windDestination(center[0],center[1],normalizeBearing(from+bird.o),bird.d*.9144);
    const html=`<span class="ft-land-bird" style="--ft-rotate:${from}deg;--ft-scale:${bird.z}" aria-label="Waterfowl flying upwind toward the hunter">${birdSvg}</span>`;
    L.marker(pos,{icon:L.divIcon({className:'',html,iconSize:[44,44],iconAnchor:[22,22]}),interactive:false,keyboard:false,zIndexOffset:500}).addTo(windHuntLayer);
   });
-  // Three parallel, geographically anchored wind-flow arrows. The shafts run
-  // from 200 yd on the wind-source side to 50 yd from the hunter; arrowheads
-  // terminate toward the GPS marker. This avoids screen-pixel arrows drifting
-  // or changing direction as the map is rotated/zoomed.
+  // Three parallel, geographically anchored wind-flow arrows on the OPPOSITE
+  // side from the birds. Wind is FROM `from` and blows toward `from+180`;
+  // arrows sit on that downwind side and point back toward the GPS marker.
+  // Their geographic positions remain correct while the map rotates/zooms.
   const downwindBearing=normalizeBearing(from+180);
   const arrowHeadSvg=`<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 22L2 8H8V2H16V8H22Z" fill="#39c5e5" stroke="#087f9b" stroke-width="1" stroke-linejoin="round"/></svg>`;
   [-34,0,34].forEach((offset,i)=>{
    const axis=windDestination(center[0],center[1],normalizeBearing(from-90),offset*.9144);
-   const start=windDestination(axis[0],axis[1],from,200*.9144);
-   const end=windDestination(axis[0],axis[1],from,50*.9144);
+   const start=windDestination(axis[0],axis[1],downwindBearing,200*.9144);
+   const end=windDestination(axis[0],axis[1],downwindBearing,50*.9144);
    L.polyline([start,end],{color:'#39c5e5',weight:3.5,opacity:.98,lineCap:'round',interactive:false}).addTo(windHuntLayer);
-   const html=`<span class="ft-land-wind-arrow" style="display:block;width:24px;height:24px;transform:rotate(${downwindBearing}deg)" aria-label="Wind blowing toward ${cardinal16(downwindBearing)}"><svg viewBox="0 0 24 24" width="24" height="24">${arrowHeadSvg.match(/<path[\s\S]*<\/path>/)?.[0]||''}</svg></span>`;
+   const html=`<span class="ft-land-wind-arrow" style="display:block;width:24px;height:24px;transform:rotate(${from}deg)" aria-label="Wind blowing toward ${cardinal16(downwindBearing)}"><svg viewBox="0 0 24 24" width="24" height="24">${arrowHeadSvg.match(/<path[\s\S]*<\/path>/)?.[0]||''}</svg></span>`;
    L.marker(end,{icon:L.divIcon({className:'',html,iconSize:[24,24],iconAnchor:[12,12]}),interactive:false,keyboard:false,zIndexOffset:250+i}).addTo(windHuntLayer);
   });
-  // Orange downwind staging arc behind the formation, matching the reference layout.
-  const arc=[];for(let b=from+180-42;b<=from+180+42;b+=3)arc.push(windDestination(center[0],center[1],normalizeBearing(b),184*.9144));
+  // Orange staging arc behind the birds on the wind-source side.
+  const arc=[];for(let b=from-42;b<=from+42;b+=3)arc.push(windDestination(center[0],center[1],normalizeBearing(b),184*.9144));
   L.polyline(arc,{color:'#d9784e',weight:12,opacity:.82,lineCap:'round',lineJoin:'round',interactive:false}).addTo(windHuntLayer);
  }else{
   const sectorStart=from-28,sectorEnd=from+28;[50,100,150,200].forEach(yards=>{const pts=[];for(let b=sectorStart;b<=sectorEnd;b+=4)pts.push(windDestination(center[0],center[1],b,yards*.9144));L.polyline(pts,{color:'#ed594d',weight:5,opacity:.95,interactive:false}).addTo(windHuntLayer)});
