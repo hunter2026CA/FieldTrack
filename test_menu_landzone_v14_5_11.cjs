@@ -11,7 +11,7 @@ assert(s.includes('ft-land-bird'),'LandZone must show animated bird markers');
 assert(s.includes('wind-quick-zones'),'Hunt/Land selector must remain visible in the minimized panel header');
 assert(s.includes('function selectWindZone(zone)'),'both zone selectors must share one state/update handler');
 assert(s.includes("$('windZoneTitle').textContent=zone==='land'?'LANDZONE':'HUNTZONE'"),'compact header must show the currently selected zone');
-assert(s.includes('Waterfowl flying toward your position'),'bird markers must be labelled as approaching the hunter');
+assert(s.includes('Waterfowl flying into the wind toward the hunter'),'bird markers must be labelled as approaching the hunter');
 assert(s.includes('drawWindHuntOverlay();document.querySelectorAll(\'#windHuntPanel [data-zone]\')'),'switching HuntZone/LandZone must redraw map overlay');
 const js=s.slice(s.lastIndexOf('<script>')+8,s.lastIndexOf('</script>'));require('child_process').execFileSync(process.execPath,['--check','-'],{input:js});
 console.log('PASS: Layers and Tools panels have explicit toggle/restore behavior; LandZone swaps the red sector for animated inward-flying waterfowl markers.');
