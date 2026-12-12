@@ -8,6 +8,9 @@ assert(s.includes("[...panel.querySelectorAll('.card[data-return-card=\"true\"]'
 assert(s.includes("c.dataset.returnCard='true'"),'moved sidebar cards must be marked for restoration');
 assert(s.includes("if(windZone==='land')"),'LandZone must render its own waterfowl overlay');
 assert(s.includes('ft-land-bird'),'LandZone must show animated bird markers');
+assert(s.includes('wind-quick-zones'),'Hunt/Land selector must remain visible in the minimized panel header');
+assert(s.includes('function selectWindZone(zone)'),'both zone selectors must share one state/update handler');
+assert(s.includes("$('windZoneTitle').textContent=zone==='land'?'LANDZONE':'HUNTZONE'"),'compact header must show the currently selected zone');
 assert(s.includes('Waterfowl flying toward your position'),'bird markers must be labelled as approaching the hunter');
 assert(s.includes('drawWindHuntOverlay();document.querySelectorAll(\'#windHuntPanel [data-zone]\')'),'switching HuntZone/LandZone must redraw map overlay');
 const js=s.slice(s.lastIndexOf('<script>')+8,s.lastIndexOf('</script>'));require('child_process').execFileSync(process.execPath,['--check','-'],{input:js});

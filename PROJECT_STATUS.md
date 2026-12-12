@@ -108,3 +108,10 @@ Run `node run-tests.cjs` from this directory. Legacy version-label assertions we
 - LandZone now replaces the red wind-facing sector with three animated waterfowl markers approaching the hunter from the selected wind-FROM side. HuntZone retains its red wind/scent sector. Switching zones redraws the map overlay immediately.
 - Added `test_menu_landzone_v14_5_11.cjs`. Full local regression suite: **32/32 passed**. JavaScript syntax is checked by the suite.
 - Not yet verified on iPhone or on GitHub Pages. This package is based on the latest available v14.5.10 ZIP; no authenticated GitHub write access is available here. User must upload/commit the package contents, then test repeated Layers/Tools taps and LandZone on device.
+
+## v14.5.12 — LandZone remains selectable when Wind Analysis is minimized (2026-12-12)
+- Investigated the user's latest iPhone screenshot against the actual v14.5.11 ZIP. The screenshot shows the Wind Analysis panel minimized; the HuntZone/LandZone selector was inside the collapsed content, so the user could not see or change the active zone from that state. This made it difficult to confirm whether the waterfowl overlay had been selected at all.
+- Added compact Hunt and Land buttons to the always-visible Wind Analysis header, with a live HUNTZONE/LANDZONE label. Both the compact and expanded selectors call one `selectWindZone()` handler, update active styling, redraw the map overlay, and refresh the hourly status.
+- This is a usability fix for selecting/confirming LandZone while the panel is collapsed. It does not claim iPhone visual verification of bird rendering.
+- Verification: full regression suite and JavaScript syntax checks are recorded below; package archive integrity also checked. No authenticated GitHub deployment access is available.
+- Final verification result: `node run-tests.cjs` — **32/32 passed**. `node --check sw.js` passed; inline application script syntax is included in the suite. ZIP integrity checked after packaging.
