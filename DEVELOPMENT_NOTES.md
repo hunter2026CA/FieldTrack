@@ -462,3 +462,10 @@ The v14.5.2 code wrote the live distance only to #rangeText in the side panel. T
 - HuntZone styling and its wind-facing sector were left separate from LandZone styling.
 - Updated the service-worker shell cache identifier and build label to v14.5.14.
 - Verification: `node run-tests.cjs` passes 34/34 source-level regression checks; ZIP archive integrity check passes. These checks do not replace a live iPhone visual check of the map projection, marker scale, or appearance.
+
+## v14.5.15 LandZone directional correction (2026-12-12)
+- Clarified against the user's reference screenshot: the three blue wind-flow arrows belong on the wind-source side of the GPS marker and point downwind toward the marker; the waterfowl formation belongs on the opposite/downwind side and faces upwind toward the hunter.
+- Replaced fixed 150-pixel arrow glyphs with three geographically anchored Leaflet shaft lines from 200 yd to 50 yd along the meteorological wind-FROM bearing, with arrowheads pointing at the 50 yd ends (wind TO = FROM + 180°). This keeps direction and spacing tied to map coordinates when zooming or rotating.
+- Kept birds staged on the opposite side (FROM + 180°) and oriented into the wind (FROM bearing), plus existing GPS-centred range rings and orange staging arc.
+- Updated app/service-worker version to v14.5.15 and added/updated regression assertions for the directional geometry.
+- Verification: `node run-tests.cjs` => 35/35 passed. No live-device visual verification yet.

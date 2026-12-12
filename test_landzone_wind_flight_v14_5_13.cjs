@@ -7,7 +7,9 @@ assert(s.includes('--ft-rotate:${from}deg'),'bird silhouettes must face into win
 assert(s.includes('Waterfowl flying upwind toward the hunter'),'accessible description must describe into-wind flight');
 assert(s.includes('<svg viewBox=\"0 0 64 64\"'),'birds must use inline silhouette artwork');
 assert(s.includes('[-34,0,34].forEach'),'three reference-style wind arrows must be present');
-assert(s.includes('transform:rotate(${from}deg)'),'wind arrows must point downwind');
+assert(s.includes('const downwindBearing=normalizeBearing(from+180)'),'wind arrows must point downwind toward GPS');
+assert(s.includes('from,200*.9144') && s.includes('from,50*.9144'),'wind arrows must run from 200 yd to 50 yd on wind-source side');
+assert(s.includes('L.polyline([start,end]'),'wind arrows must be geographically anchored');
 assert(s.includes("color:'#d9784e',weight:12"),'downwind staging arc must be present');
 const js=s.slice(s.lastIndexOf('<script>')+8,s.lastIndexOf('</script>'));require('child_process').execFileSync(process.execPath,['--check','-'],{input:js});
 console.log('PASS: LandZone uses meteorological FROM/TO bearings, upwind-facing bird silhouettes, downwind staging, parallel wind arrows and an orange staging arc.');

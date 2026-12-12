@@ -1,14 +1,16 @@
 'use strict';
 const fs=require('fs'),assert=require('assert');
 const s=fs.readFileSync('index.html','utf8');
-assert(s.includes('v14.5.14'),'version must advance');
+assert(s.includes('v14.5.15'),'version must advance');
 assert(s.includes("land?'#d7e0e4':'#69b96a'"),'LandZone must use muted grey reference-style rings');
 assert(s.includes('const formation=[{d:58,o:0'), 'formation must place the lead bird nearest the hunter');
 assert(s.includes('normalizeBearing(from+180+bird.o)'), 'birds must stage downwind');
 assert(s.includes('--ft-rotate:${from}deg'), 'birds must face into wind FROM bearing');
 assert(s.includes('Waterfowl flying upwind toward the hunter'), 'bird direction must be accessible');
 assert(s.includes('[-34,0,34].forEach'), 'three parallel wind arrows should match reference');
-assert(s.includes('transform:rotate(${from}deg)'), 'wind arrows must point downwind');
+assert(s.includes('const downwindBearing=normalizeBearing(from+180)'), 'wind arrows must point downwind toward GPS');
+assert(s.includes('from,200*.9144') && s.includes('from,50*.9144'), 'wind arrows must run from 200 yd to 50 yd on wind-source side');
+assert(s.includes('L.polyline([start,end]'), 'wind arrows must be geographically anchored');
 assert(s.includes("color:'#d9784e',weight:12"), 'downwind orange staging arc must be present');
 assert(s.includes('ft-land-wind-arrow'), 'wind arrows must use their dedicated visual style');
 assert(s.includes('const arc=[];for(let b=from+180-42;'), 'orange arc must be placed downwind');

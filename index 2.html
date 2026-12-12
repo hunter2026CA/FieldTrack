@@ -92,7 +92,7 @@ button{cursor:pointer;font-weight:650}button.primary{background:var(--accent);co
 </style>
 </head>
 <body>
-<header><div><div class="brand">FIELD<span>TRACK</span></div><div class="sub">Map-first prototype v14.5.14 • floating map controls • collapsible wind analysis • live GPS follow • drag-to-measure • free-data-first</div></div><div style="display:flex;flex-direction:column;align-items:flex-end;gap:3px"><span class="badge" title="FieldTrack version 14.5.14">v14.5.14</span><span id="connectionStatus" class="sub" role="status" aria-live="polite">Checking connection…</span></div></header>
+<header><div><div class="brand">FIELD<span>TRACK</span></div><div class="sub">Map-first prototype v14.5.15 • floating map controls • collapsible wind analysis • live GPS follow • drag-to-measure • free-data-first</div></div><div style="display:flex;flex-direction:column;align-items:flex-end;gap:3px"><span class="badge" title="FieldTrack version 14.5.15">v14.5.15</span><span id="connectionStatus" class="sub" role="status" aria-live="polite">Checking connection…</span></div></header>
 <main>
 <aside>
  <div class="card"><h3>Map & terrain</h3>
@@ -626,14 +626,19 @@ function drawWindHuntOverlay(){
    const html=`<span class="ft-land-bird" style="--ft-rotate:${from}deg;--ft-scale:${bird.z}" aria-label="Waterfowl flying upwind toward the hunter">${birdSvg}</span>`;
    L.marker(pos,{icon:L.divIcon({className:'',html,iconSize:[44,44],iconAnchor:[22,22]}),interactive:false,keyboard:false,zIndexOffset:500}).addTo(windHuntLayer);
   });
-  // Three parallel wind-flow arrows, aligned to the selected hour's actual bearing.
-  // Their arrowheads point DOWNWIND, opposite the meteorological FROM bearing.
-  const arrowSvg=`<svg viewBox="0 0 24 150" aria-hidden="true"><path d="M12 3V132" stroke="#39c5e5" stroke-width="3.2" stroke-linecap="round"/><path d="M4 119L12 145 20 119" fill="none" stroke="#39c5e5" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"/></svg>`;
+  // Three parallel, geographically anchored wind-flow arrows. The shafts run
+  // from 200 yd on the wind-source side to 50 yd from the hunter; arrowheads
+  // terminate toward the GPS marker. This avoids screen-pixel arrows drifting
+  // or changing direction as the map is rotated/zoomed.
+  const downwindBearing=normalizeBearing(from+180);
+  const arrowHeadSvg=`<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 22L2 8H8V2H16V8H22Z" fill="#39c5e5" stroke="#087f9b" stroke-width="1" stroke-linejoin="round"/></svg>`;
   [-34,0,34].forEach((offset,i)=>{
    const axis=windDestination(center[0],center[1],normalizeBearing(from-90),offset*.9144);
-   const pos=windDestination(axis[0],axis[1],from,112*.9144);
-   const html=`<span class="ft-land-wind-arrow" style="transform:rotate(${from}deg)" aria-label="Wind blowing ${cardinal16(from+180)}"><svg viewBox="0 0 24 150">${arrowSvg.match(/<path[\s\S]*<\/path>/)?.[0]||''}</svg></span>`;
-   L.marker(pos,{icon:L.divIcon({className:'',html,iconSize:[24,150],iconAnchor:[12,75]}),interactive:false,keyboard:false,zIndexOffset:250+i}).addTo(windHuntLayer);
+   const start=windDestination(axis[0],axis[1],from,200*.9144);
+   const end=windDestination(axis[0],axis[1],from,50*.9144);
+   L.polyline([start,end],{color:'#39c5e5',weight:3.5,opacity:.98,lineCap:'round',interactive:false}).addTo(windHuntLayer);
+   const html=`<span class="ft-land-wind-arrow" style="display:block;width:24px;height:24px;transform:rotate(${downwindBearing}deg)" aria-label="Wind blowing toward ${cardinal16(downwindBearing)}"><svg viewBox="0 0 24 24" width="24" height="24">${arrowHeadSvg.match(/<path[\s\S]*<\/path>/)?.[0]||''}</svg></span>`;
+   L.marker(end,{icon:L.divIcon({className:'',html,iconSize:[24,24],iconAnchor:[12,12]}),interactive:false,keyboard:false,zIndexOffset:250+i}).addTo(windHuntLayer);
   });
   // Orange downwind staging arc behind the formation, matching the reference layout.
   const arc=[];for(let b=from+180-42;b<=from+180+42;b+=3)arc.push(windDestination(center[0],center[1],normalizeBearing(b),184*.9144));
