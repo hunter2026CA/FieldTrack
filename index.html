@@ -55,6 +55,7 @@ button{cursor:pointer;font-weight:650}button.primary{background:var(--accent);co
 .legend-item{display:flex;align-items:flex-start;gap:10px;font-size:12px;color:var(--muted);line-height:1.4}
 .legend-item strong{display:block;color:var(--text);font-size:12px}
 .legend-swatch{display:block;flex:0 0 30px;height:15px;margin-top:2px;border-radius:4px}
+.legend-swatch.rut-deer{background:rgba(190,132,47,.34);border:1px solid #d8a34c}.legend-swatch.rut-moose{background:rgba(76,145,112,.34);border:1px solid #63bd8c}
 .legend-swatch.crown{background:rgba(39,137,215,.36);border:1px solid #135597}
 .legend-swatch.boundary{height:0;border-radius:0;border-top:3px solid #a7d36b;margin-top:9px}
 .legend-swatch.track{height:0;border-radius:0;border-top:4px solid #f3ca72;margin-top:9px}
@@ -92,7 +93,7 @@ button{cursor:pointer;font-weight:650}button.primary{background:var(--accent);co
 </style>
 </head>
 <body>
-<header><div><div class="brand">FIELD<span>TRACK</span></div><div class="sub">Map-first prototype v14.5.18 • floating map controls • collapsible wind analysis • live GPS follow • drag-to-measure • free-data-first</div></div><div style="display:flex;flex-direction:column;align-items:flex-end;gap:3px"><span class="badge" title="FieldTrack version 14.5.17">v14.5.18</span><span id="connectionStatus" class="sub" role="status" aria-live="polite">Checking connection…</span></div></header>
+<header><div><div class="brand">FIELD<span>TRACK</span></div><div class="sub">Map-first prototype v14.5.19 • floating map controls • collapsible wind analysis • live GPS follow • drag-to-measure • free-data-first • Nova Scotia rut overlays</div></div><div style="display:flex;flex-direction:column;align-items:flex-end;gap:3px"><span class="badge" title="FieldTrack version 14.5.19">v14.5.19</span><span id="connectionStatus" class="sub" role="status" aria-live="polite">Checking connection…</span></div></header>
 <main>
 <aside>
  <div class="card"><h3>Map & terrain</h3>
@@ -171,6 +172,15 @@ button{cursor:pointer;font-weight:650}button.primary{background:var(--accent);co
   <p id="ownershipStatus" role="status" aria-live="polite">Crown land layer is off. Turn it on to request the official provincial map overlay.</p>
   <p><a href="https://data.novascotia.ca/d/sqec-gjbw" target="_blank" rel="noopener">Official Nova Scotia Crown Land dataset</a></p>
  </div>
+ <div class="card"><h3>Nova Scotia rut maps</h3>
+  <p>Seasonal reference overlays only. They show broad timing and generalized regional habitat context—not sightings, population density, exact animal locations, or guaranteed activity.</p>
+  <label class="checkline"><input id="rutDeerToggle" type="checkbox"> Show Whitetail Deer rut map</label>
+  <p id="rutDeerStatus" role="status" aria-live="polite">Whitetail Deer rut map is off.</p>
+  <label class="checkline"><input id="rutMooseToggle" type="checkbox"> Show Moose rut map</label>
+  <p id="rutMooseStatus" role="status" aria-live="polite">Moose rut map is off.</p>
+  <p><strong>Important:</strong> Mainland Nova Scotia moose are endangered and cannot be hunted. The moose overlay is for wildlife awareness only; it does not indicate legal hunting opportunity. Always check current regulations and access rules.</p>
+  <p>Sources: <a href="https://wildlifepark.novascotia.ca/species/white-tailed-deer" target="_blank" rel="noopener">Nova Scotia white-tailed deer life cycle</a> · <a href="https://novascotia.ca/natr/wildlife/sustainable/mmoosefaq.asp" target="_blank" rel="noopener">Nova Scotia mainland moose FAQ</a> · <a href="https://www.novascotia.ca/natr/wildlife/biodiversity/pdf/recoveryplans/mainlandmooserecoveryplan.pdf" target="_blank" rel="noopener">Mainland moose recovery plan</a></p>
+ </div>
  <div class="card"><h3>Map legend</h3>
   <div class="legend-list">
    <div id="elevationLegendGroup" class="elevation-legend-group" hidden>
@@ -181,6 +191,8 @@ button{cursor:pointer;font-weight:650}button.primary{background:var(--accent);co
     <div class="legend-item"><span class="legend-swatch elevation-orange" aria-hidden="true"></span><div><strong>Orange · 150–200 m</strong>Higher ground</div></div>
     <div class="legend-item"><span class="legend-swatch elevation-red" aria-hidden="true"></span><div><strong>Red · 200 m+</strong>Highest ground</div></div>
    </div>
+   <div class="legend-item" id="rutDeerLegend" hidden><span class="legend-swatch rut-deer" aria-hidden="true"></span><div><strong>Whitetail Deer rut estimate</strong>Broad autumn timing and generalized regional reference areas; not sightings or density.</div></div>
+   <div class="legend-item" id="rutMooseLegend" hidden><span class="legend-swatch rut-moose" aria-hidden="true"></span><div><strong>Moose rut estimate</strong>September–October breeding window with generalized habitat context; not animal locations. Mainland moose are protected.</div></div>
    <div class="legend-item"><span class="legend-swatch crown" aria-hidden="true"></span><div><strong>Crown land</strong>Official Crown Land map overlay (server-rendered; verify parcels and access)</div></div>
    <div class="legend-item"><span class="legend-swatch boundary" aria-hidden="true"></span><div><strong>Property boundary</strong>Green outline drawn by you; not a legal survey</div></div>
    <div class="legend-item"><span class="legend-marker" aria-hidden="true"></span><div><strong>Saved stands &amp; waypoints</strong>Blue map pins saved on this device</div></div>
@@ -336,7 +348,58 @@ function coordinatesFromPoints(points){return (points||[]).map(point=>Array.isAr
 function featureCollectionFromLeaflet(layerGroup){
  const features=[];if(layerGroup&&typeof layerGroup.eachLayer==='function')layerGroup.eachLayer(layer=>{if(typeof layer.toGeoJSON==='function'){const data=layer.toGeoJSON();if(data&&data.type==='FeatureCollection')features.push(...data.features);else if(data&&data.type==='Feature')features.push(data)}});return {type:'FeatureCollection',features};
 }
-const mapLibreOverlayKeys=['pins','boundary','track','location','boundary-draft','area-draft','measured-area','measure-line','imported','ownership'];
+// Nova Scotia rut reference overlays. Geometry is intentionally coarse and
+// explicitly labelled as regional context, never sightings or population density.
+const rutReferenceAreas={
+ deer:[
+  {name:'Southwest Nova Scotia',center:[-65.35,44.45],radiusKm:34},
+  {name:'Annapolis Valley',center:[-65.55,44.85],radiusKm:30},
+  {name:'Central Nova Scotia',center:[-63.55,45.05],radiusKm:38},
+  {name:'Eastern mainland',center:[-62.45,45.05],radiusKm:34},
+  {name:'Cape Breton',center:[-60.55,46.15],radiusKm:38}
+ ],
+ moose:[
+  {name:'Tobeatic region (approximate)',center:[-65.05,44.25],radiusKm:22},
+  {name:'Chebucto Peninsula (approximate)',center:[-63.65,44.55],radiusKm:18},
+  {name:'Cobequid Mountains (approximate)',center:[-63.85,45.45],radiusKm:20},
+  {name:'Pictou–Antigonish Highlands (approximate)',center:[-62.55,45.55],radiusKm:22},
+  {name:'Eastern Shore / Guysborough area (approximate)',center:[-62.05,45.10],radiusKm:22},
+  {name:'Cape Breton Highlands (broad reference area)',center:[-60.75,46.75],radiusKm:28}
+ ]
+};
+function rutCircleFeature(area,kind){
+ const coords=[],lat=area.center[1],lng=area.center[0],radius=area.radiusKm*1000;
+ for(let i=0;i<=48;i++){const a=i*Math.PI*2/48,dy=(radius*Math.cos(a))/111320,dx=(radius*Math.sin(a))/(111320*Math.cos(lat*Math.PI/180));coords.push([lng+dx,lat+dy])}
+ return {type:'Feature',geometry:{type:'Polygon',coordinates:[coords]},properties:{name:area.name,kind,warning:'Approximate regional seasonal reference only; not animal sightings or density.'}};
+}
+function rutFeatureCollection(kind){return {type:'FeatureCollection',features:rutReferenceAreas[kind].map(a=>rutCircleFeature(a,kind))}}
+function rutSeasonLabel(kind,date=new Date()){
+ const m=date.getMonth()+1;
+ if(kind==='deer')return m>=9&&m<=11?'Broad autumn breeding period (timing varies by area and year).':m===12?'Outside the broad autumn breeding period.':'Outside the broad autumn breeding period.';
+ return m>=9&&m<=10?'Typical September–October breeding period.': 'Outside the typical September–October breeding period.';
+}
+let rutDeerLayer=null,rutMooseLayer=null;
+let rutDeerEnabled=false,rutMooseEnabled=false;
+try{rutDeerEnabled=localStorage.getItem('fieldtrack-rut-deer')==='true';rutMooseEnabled=localStorage.getItem('fieldtrack-rut-moose')==='true'}catch(_){ }
+function makeRutLeafletLayer(kind){
+ const deer=kind==='deer',color=deer?'#d8a34c':'#63bd8c',fill=deer?'#be842f':'#4c9170';
+ return L.geoJSON(rutFeatureCollection(kind),{style:{color,weight:2,fillColor:fill,fillOpacity:.19,dashArray:'5 4'},onEachFeature:(feature,layer)=>layer.bindPopup(`<strong>${feature.properties.name}</strong><br>${deer?'Whitetail Deer':'Moose'}: ${rutSeasonLabel(kind)}<br><small>Generalized regional reference area only—not an animal location, sighting, density map, or hunting permission.</small>`) });
+}
+function updateRutMap(kind,enabled){
+ const deer=kind==='deer',key=deer?'fieldtrack-rut-deer':'fieldtrack-rut-moose',layer=deer?rutDeerLayer:rutMooseLayer,toggle=$(deer?'rutDeerToggle':'rutMooseToggle'),status=$(deer?'rutDeerStatus':'rutMooseStatus'),legend=$(deer?'rutDeerLegend':'rutMooseLegend');
+ if(toggle)toggle.checked=!!enabled;
+ if(deer)rutDeerEnabled=!!enabled;else rutMooseEnabled=!!enabled;
+ try{localStorage.setItem(key,String(!!enabled))}catch(_){ }
+ if(layer){if(enabled&&!map.hasLayer(layer))layer.addTo(map);if(!enabled&&map.hasLayer(layer))map.removeLayer(layer)}
+ if(legend)legend.hidden=!enabled;
+ if(status)status.textContent=enabled?`${deer?'Whitetail Deer':'Moose'} overlay ON — ${rutSeasonLabel(kind)} Regional shapes are approximate, not sightings or density.`:`${deer?'Whitetail Deer':'Moose'} rut map is off.`;
+ if(typeof syncMapLibreOverlays==='function')syncMapLibreOverlays('rut');
+}
+rutDeerLayer=makeRutLeafletLayer('deer');rutMooseLayer=makeRutLeafletLayer('moose');
+$('rutDeerToggle').addEventListener('change',e=>updateRutMap('deer',e.target.checked));
+$('rutMooseToggle').addEventListener('change',e=>updateRutMap('moose',e.target.checked));
+
+const mapLibreOverlayKeys=['pins','boundary','track','location','boundary-draft','area-draft','measured-area','measure-line','imported','ownership','rut'];
 const mapLibreOverlayDirty=new Set();
 let mapLibreOverlaySyncFrame=0;
 function syncMapLibreOverlays(changed='all'){
@@ -380,6 +443,7 @@ function flushMapLibreOverlaySync(){
  if(pending.has('measure-line'))set('ft-measure-line',measureLine&&measureLine.toGeoJSON?{type:'FeatureCollection',features:[measureLine.toGeoJSON()]}:emptyFeatureCollection());
  if(pending.has('imported'))set('ft-imported',featureCollectionFromLeaflet(importedLayer));
  if(pending.has('ownership'))set('ft-ownership',featureCollectionFromLeaflet(ownershipLayer));
+ if(pending.has('rut')&&typeof rutDeerEnabled!=='undefined'&&typeof rutMooseEnabled!=='undefined'){set('ft-rut-deer',rutDeerEnabled?rutFeatureCollection('deer'):emptyFeatureCollection());set('ft-rut-moose',rutMooseEnabled?rutFeatureCollection('moose'):emptyFeatureCollection())}
 }
 function addMapLibreOverlaySources(){
  const addSource=(id)=>map3dMap.addSource(id,{type:'geojson',data:emptyFeatureCollection()});
@@ -393,9 +457,13 @@ function addMapLibreOverlaySources(){
  addSource('ft-measure-line');map3dMap.addLayer({id:'ft-measure-line-layer',type:'line',source:'ft-measure-line',paint:{'line-color':'#f3ca72','line-width':3,'line-dasharray':[2,2]}});
  addSource('ft-imported');map3dMap.addLayer({id:'ft-imported-fill',type:'fill',source:'ft-imported',paint:{'fill-color':'#79b8e8','fill-opacity':0.08}});map3dMap.addLayer({id:'ft-imported-line',type:'line',source:'ft-imported',paint:{'line-color':'#79b8e8','line-width':2}});map3dMap.addLayer({id:'ft-imported-points',type:'circle',source:'ft-imported',paint:{'circle-radius':5,'circle-color':'#79b8e8','circle-stroke-color':'#ffffff','circle-stroke-width':1}});
  addSource('ft-ownership');map3dMap.addLayer({id:'ft-ownership-fill',type:'fill',source:'ft-ownership',paint:{'fill-color':'#79b8e8','fill-opacity':0.08}});map3dMap.addLayer({id:'ft-ownership-line',type:'line',source:'ft-ownership',paint:{'line-color':'#79b8e8','line-width':2}});
+ addSource('ft-rut-deer');map3dMap.addLayer({id:'ft-rut-deer-fill',type:'fill',source:'ft-rut-deer',paint:{'fill-color':'#be842f','fill-opacity':0.19}});map3dMap.addLayer({id:'ft-rut-deer-line',type:'line',source:'ft-rut-deer',paint:{'line-color':'#d8a34c','line-width':2,'line-dasharray':[2,2]}});
+ addSource('ft-rut-moose');map3dMap.addLayer({id:'ft-rut-moose-fill',type:'fill',source:'ft-rut-moose',paint:{'fill-color':'#4c9170','fill-opacity':0.19}});map3dMap.addLayer({id:'ft-rut-moose-line',type:'line',source:'ft-rut-moose',paint:{'line-color':'#63bd8c','line-width':2,'line-dasharray':[2,2]}});
  map3dMap.on('click','ft-pins-circles',event=>{const feature=event.features&&event.features[0];if(!feature)return;const props=feature.properties||{};const title=esc(props.name||props.type||'Saved waypoint');const detail=esc(props.type||'Waypoint');new maplibregl.Popup().setLngLat(event.lngLat).setHTML(`<strong>${title}</strong><br><small>${detail}</small>`).addTo(map3dMap)});
  if(typeof syncMapLibreOverlays==='function')syncMapLibreOverlays();
 }
+// Restore independent overlay switches on startup; the 2D layers are ready now.
+updateRutMap('deer',rutDeerEnabled);updateRutMap('moose',rutMooseEnabled);
 // At regional/overview zoom levels, a shallower camera reduces the amount of
 // terrain surface and distant raster imagery that WebGL must draw. Keep full
 // perspective when the hunter zooms back into a stand or property.
@@ -451,7 +519,7 @@ let mapFollowEnabled=false;
 function setMapFollow(enabled){mapFollowEnabled=!!enabled;const button=$('followMap');if(button){button.textContent=mapFollowEnabled?'Follow: On':'Follow: Off';button.setAttribute('aria-pressed',String(mapFollowEnabled));button.title=mapFollowEnabled?'Map follows your live GPS position. Tap to turn off.':'Map stays where you pan. Tap to follow your live GPS position.';}if(mapFollowEnabled&&locationMarker){const ll=locationMarker.getLatLng();if(mapMode==='3d'&&map3dMap)map3dMap.easeTo({center:[ll.lng,ll.lat],duration:350});else map.panTo(ll,{animate:true,duration:.35});}}
 $('followMap').addEventListener('click',()=>setMapFollow(!mapFollowEnabled));
 function fitFieldTrackBounds(bounds,options={}){if(mapMode==='3d'&&map3dMap){map3dMap.fitBounds([[bounds.getWest(),bounds.getSouth()],[bounds.getEast(),bounds.getNorth()]],{padding:options.padding?options.padding[0]||36:36,maxZoom:options.maxZoom||17})}else map.fitBounds(bounds,options)}
-function openTab(tab){const panel=$('tabPanel'),aside=document.querySelector('aside'),buttons=[...document.querySelectorAll('.ft-nav button')];buttons.forEach(b=>{const active=b.dataset.tab===tab;b.classList.toggle('active',active);if(active)b.setAttribute('aria-current','page');else b.removeAttribute('aria-current')});const returnCards=()=>{[...panel.querySelectorAll('.card[data-return-card="true"]')].forEach(c=>aside.appendChild(c));panel.hidden=true;panel.innerHTML='';panel.dataset.view='map'};if(tab==='map'||(panel.dataset.view===tab&&!panel.hidden)){returnCards();setTimeout(()=>map.invalidateSize(),80);return}returnCards();const cards={stands:['Animal tracking pins'],tracking:['Hunter GPS tracking'],weather:['Live weather & wind','North & wind compass'],land:['Map & terrain','Crown land & property boundaries','Map legend','Map backup & restore','Elevation inspection'],harvest:['Harvest log']};const titles=cards[tab]||[];const selected=[...aside.querySelectorAll('.card')].filter(c=>titles.some(t=>c.querySelector('h3')?.textContent.trim()===t));const close=document.createElement('button');close.className='ft-panel-close';close.type='button';close.textContent='Close ✕';close.addEventListener('click',()=>openTab('map'));panel.appendChild(close);selected.forEach(c=>{c.dataset.returnCard='true';panel.appendChild(c)});panel.dataset.view=tab;panel.hidden=false;setTimeout(()=>map.invalidateSize(),80)}
+function openTab(tab){const panel=$('tabPanel'),aside=document.querySelector('aside'),buttons=[...document.querySelectorAll('.ft-nav button')];buttons.forEach(b=>{const active=b.dataset.tab===tab;b.classList.toggle('active',active);if(active)b.setAttribute('aria-current','page');else b.removeAttribute('aria-current')});const returnCards=()=>{[...panel.querySelectorAll('.card[data-return-card="true"]')].forEach(c=>aside.appendChild(c));panel.hidden=true;panel.innerHTML='';panel.dataset.view='map'};if(tab==='map'||(panel.dataset.view===tab&&!panel.hidden)){returnCards();setTimeout(()=>map.invalidateSize(),80);return}returnCards();const cards={stands:['Animal tracking pins'],tracking:['Hunter GPS tracking'],weather:['Live weather & wind','North & wind compass'],land:['Map & terrain','Crown land & property boundaries','Nova Scotia rut maps','Map legend','Map backup & restore','Elevation inspection'],harvest:['Harvest log']};const titles=cards[tab]||[];const selected=[...aside.querySelectorAll('.card')].filter(c=>titles.some(t=>c.querySelector('h3')?.textContent.trim()===t));const close=document.createElement('button');close.className='ft-panel-close';close.type='button';close.textContent='Close ✕';close.addEventListener('click',()=>openTab('map'));panel.appendChild(close);selected.forEach(c=>{c.dataset.returnCard='true';panel.appendChild(c)});panel.dataset.view=tab;panel.hidden=false;setTimeout(()=>map.invalidateSize(),80)}
 document.querySelectorAll('.ft-nav button').forEach(b=>b.addEventListener('click',()=>{
  const action=b.dataset.action;
  document.querySelectorAll('.ft-nav button').forEach(x=>x.classList.toggle('active',x===b));

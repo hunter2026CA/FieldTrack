@@ -1,7 +1,8 @@
 # FieldTrack project status
 
 ## Current working package
-- **v14.5.3 — user-confirmed committed and working (2026-12-07).** Live yardage label follows the drag and remains visible after release.
+- **v14.5.19 — first Nova Scotia rut-map package built and regression-tested (2026-12-13).** Whitetail Deer and Moose overlays are implemented; awaiting user upload/commit and iPhone visual confirmation.
+- **v14.5.3 — earlier user-confirmed baseline (2026-12-07).** Live yardage label follows the drag and remains visible after release.
 - v14.5.1 — Automatic map follow; retained in the v14.5.3 source baseline.
 - v14.5.2 — intermediate measurement implementation; superseded by v14.5.3.
 
@@ -128,3 +129,14 @@ The LandZone map overlay was adjusted to the user's supplied reference layout: g
 - Updated build labels and regression assertions.
 - Verification: full local regression suite and JavaScript syntax checks; device rendering still requires upload/commit and iPhone confirmation.
 - No authenticated GitHub write connection is available here; deployment was not performed.
+
+## v14.5.19 — Nova Scotia rut reference overlays
+- Added exactly two independent map overlays: Whitetail Deer and Moose. No mule deer, blacktail deer, or elk.
+- Each overlay has its own persistent on/off toggle, status text, and legend entry; overlays render in both Leaflet 2D and MapLibre 3D.
+- Whitetail timing is described only as a broad autumn breeding period because the provincial source confirms autumn but does not publish a precise peak date. Moose timing uses the provincial September–October breeding window.
+- Deer shapes are coarse provincial regional reference circles; moose shapes are coarse circles around the published mainland concentration regions plus a broad Cape Breton Highlands reference area. All are explicitly labelled approximate and not sightings, density, or exact animal locations.
+- Added a prominent warning that mainland Nova Scotia moose are endangered and cannot be hunted. This overlay is wildlife-awareness context, not a hunting-location recommendation.
+- Sources linked in-app: Nova Scotia Shubenacadie Wildlife Park white-tailed deer life cycle; Nova Scotia mainland moose FAQ; 2021 mainland moose recovery plan.
+- Automated rut-specific checks: 10 assertions covering scope, toggles, seasonal logic, regional references, disclaimers, protection warning, 2D/3D integration, and legend hooks. Full suite: **37/37 passed**.
+- Updated the service-worker shell cache key to v14.5.19 so a newly deployed build replaces the older cached app shell.
+- Not deployed: user must upload and commit the ZIP. Device/browser visual testing remains pending.

@@ -469,3 +469,6 @@ The v14.5.2 code wrote the live distance only to #rangeText in the side panel. T
 - Kept birds staged on the opposite side (FROM + 180°) and oriented into the wind (FROM bearing), plus existing GPS-centred range rings and orange staging arc.
 - Updated app/service-worker version to v14.5.15 and added/updated regression assertions for the directional geometry.
 - Verification: `node run-tests.cjs` => 35/35 passed. No live-device visual verification yet.
+
+## v14.5.19 rut-map implementation
+The first Nova Scotia rut-map package contains two map overlays only: Whitetail Deer and Moose. These are seasonal reference overlays, not live animal data. White-tailed deer timing is kept at the broad autumn level (provincial life-cycle source); moose uses the provincial September/October breeding window. Generalized circular regions communicate broad geography and deliberately do not claim population density or exact range boundaries. Mainland moose region names are drawn from the provincial FAQ; Cape Breton Highlands is labelled as a broad reference area. Mainland moose are endangered and the UI warns they cannot be hunted. Each switch persists independently and updates both the 2D Leaflet map and 3D MapLibre map. No live sightings feed, exact rut-peak forecast, or parcel-level wildlife prediction is included.
