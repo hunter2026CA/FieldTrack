@@ -3,7 +3,7 @@ const fs=require('fs'),assert=require('assert');
 const s=fs.readFileSync('index.html','utf8');
 assert(s.includes('windHuntBearing is the meteorological FROM bearing'),'wind direction convention must be explicit');
 assert(s.includes('normalizeBearing(from+bird.o)'),'birds must stage on wind-source side, opposite the wind arrows');
-assert(s.includes('--ft-rotate:${from}deg'),'bird silhouettes must face into wind FROM bearing');
+assert(s.includes('--ft-rotate:${birdHeading}deg'),'bird silhouettes must face into wind FROM bearing');
 assert(s.includes('Waterfowl flying upwind toward the hunter'),'accessible description must describe into-wind flight');
 assert(s.includes('<svg viewBox=\"0 0 80 80\"'),'birds must use inline silhouette artwork');
 assert(s.includes('[-34,0,34].forEach'),'three reference-style wind arrows must be present');

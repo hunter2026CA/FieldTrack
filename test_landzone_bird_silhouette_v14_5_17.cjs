@@ -1,12 +1,14 @@
 'use strict';
 const fs=require('fs'),assert=require('assert');
 const s=fs.readFileSync('index.html','utf8');
-assert(s.includes('v14.5.17'),'version label must advance');
+assert(s.includes('v14.5.18'),'version label must advance');
 assert(s.includes('Clear top-down waterfowl silhouette'),'bird silhouette must be explicitly documented');
 assert(s.includes('viewBox="0 0 80 80"'),'bird must use a clear, scalable SVG');
 assert(s.includes('M39 3') && s.includes('L43 11'),'bill/head must be at the front/top of the flying bird');
 assert(s.includes('L73 49') && s.includes('L7 49'),'wide separated wings must be visible');
-assert(s.includes('--ft-rotate:${from}deg'),'bird nose must point into the meteorological FROM wind');
+assert(s.includes('const birdHeading=normalizeBearing(from+180)'), 'all bird artwork must be turned 180 degrees from the previous heading');
+assert(s.includes('--ft-rotate:${birdHeading}deg'),'bird bill must point toward the GPS marker');
+assert(s.includes('const pos=windDestination(center[0],center[1],normalizeBearing(from+bird.o),bird.d*.9144)'), 'bird positions and formation bearings must remain unchanged');
 const js=s.slice(s.lastIndexOf('<script>')+8,s.lastIndexOf('</script>'));
 require('child_process').execFileSync(process.execPath,['--check','-'],{input:js});
 console.log('PASS: recognizable waterfowl silhouette has a clear bill/head, broad wings, tail, and explicit flight heading.');

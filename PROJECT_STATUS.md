@@ -119,3 +119,12 @@ Run `node run-tests.cjs` from this directory. Legacy version-label assertions we
 ## Latest LandZone build: v14.5.14
 
 The LandZone map overlay was adjusted to the user's supplied reference layout: grey range rings, parallel blue downwind arrows, red waterfowl silhouettes in an upwind-facing V formation, and an orange downwind staging arc. Build label and service-worker shell cache are v14.5.14. Automated regression suite: 34/34 passed. Still requires on-device visual validation; do not describe it as confirmed visually until the user checks the deployed build.
+
+
+## v14.5.18 — LandZone bird facing correction (2026-12-13)
+- Used the latest saved v14.5.17 package as the source baseline.
+- Changed only the waterfowl artwork heading: each bird now rotates to `normalizeBearing(from + 180)`, reversing its prior facing so the bill points toward the GPS marker.
+- Preserved each bird's geographic position, spacing, V formation, scale, wind arrows, range rings, orange staging arc, and GPS marker.
+- Updated build labels and regression assertions.
+- Verification: full local regression suite and JavaScript syntax checks; device rendering still requires upload/commit and iPhone confirmation.
+- No authenticated GitHub write connection is available here; deployment was not performed.

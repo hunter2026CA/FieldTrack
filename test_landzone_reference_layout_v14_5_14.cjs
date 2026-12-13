@@ -1,11 +1,11 @@
 'use strict';
 const fs=require('fs'),assert=require('assert');
 const s=fs.readFileSync('index.html','utf8');
-assert(s.includes('v14.5.17'),'version must advance');
+assert(s.includes('v14.5.18'),'version must advance');
 assert(s.includes("land?'#d7e0e4':'#69b96a'"),'LandZone must use muted grey reference-style rings');
 assert(s.includes('const formation=[{d:58,o:0'), 'formation must place the lead bird nearest the hunter');
 assert(s.includes('normalizeBearing(from+bird.o)'), 'birds must stage on wind-source side, opposite the wind arrows');
-assert(s.includes('--ft-rotate:${from}deg'), 'birds must face into wind FROM bearing');
+assert(s.includes('--ft-rotate:${birdHeading}deg'), 'birds must face into wind FROM bearing');
 assert(s.includes('Waterfowl flying upwind toward the hunter'), 'bird direction must be accessible');
 assert(s.includes('[-34,0,34].forEach'), 'three parallel wind arrows should match reference');
 assert(s.includes('const downwindBearing=normalizeBearing(from+180)'), 'wind arrows must point upwind toward GPS');
