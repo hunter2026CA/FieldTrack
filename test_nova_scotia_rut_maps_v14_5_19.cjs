@@ -2,7 +2,7 @@
 const fs=require('node:fs');
 const html=fs.readFileSync(require('node:path').join(__dirname,'..','index.html'),'utf8');
 const checks=[
- ['version 14.5.19',/v14\.5\.19/.test(html)],
+ ['version 14.5.20',/v14\.5\.20/.test(html)],
  ['only whitetail and moose controls',/id="rutDeerToggle"/.test(html)&&/id="rutMooseToggle"/.test(html)&&!/Mule Deer|Blacktail Deer|Elk/.test(html)],
  ['independent persistent toggles',/fieldtrack-rut-deer/.test(html)&&/fieldtrack-rut-moose/.test(html)],
  ['seasonal date logic',/function rutSeasonLabel/.test(html)&&/m>=9&&m<=10/.test(html)],

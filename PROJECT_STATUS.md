@@ -140,3 +140,10 @@ The LandZone map overlay was adjusted to the user's supplied reference layout: g
 - Automated rut-specific checks: 10 assertions covering scope, toggles, seasonal logic, regional references, disclaimers, protection warning, 2D/3D integration, and legend hooks. Full suite: **37/37 passed**.
 - Updated the service-worker shell cache key to v14.5.19 so a newly deployed build replaces the older cached app shell.
 - Not deployed: user must upload and commit the ZIP. Device/browser visual testing remains pending.
+
+## v14.5.20 — harvest journal backup export (2026-12-15)
+- Added a separate JSON export for the on-device harvest journal, including attached resized photos and all saved entry fields.
+- Clarified in the UI that this backup is separate from the GeoJSON map backup and contains private hunting information.
+- Service-worker shell cache and visible build label updated to v14.5.20.
+- Automated regression suite: **38/38 passed**.
+- Not deployed or tested on an iPhone. GitHub write credentials are not available in this workspace; user must upload/commit the package and then test the export on device.

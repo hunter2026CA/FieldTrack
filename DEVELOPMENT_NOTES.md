@@ -472,3 +472,11 @@ The v14.5.2 code wrote the live distance only to #rangeText in the side panel. T
 
 ## v14.5.19 rut-map implementation
 The first Nova Scotia rut-map package contains two map overlays only: Whitetail Deer and Moose. These are seasonal reference overlays, not live animal data. White-tailed deer timing is kept at the broad autumn level (provincial life-cycle source); moose uses the provincial September/October breeding window. Generalized circular regions communicate broad geography and deliberately do not claim population density or exact range boundaries. Mainland moose region names are drawn from the provincial FAQ; Cape Breton Highlands is labelled as a broad reference area. Mainland moose are endangered and the UI warns they cannot be hunted. Each switch persists independently and updates both the 2D Leaflet map and 3D MapLibre map. No live sightings feed, exact rut-peak forecast, or parcel-level wildlife prediction is included.
+
+## v14.5.20 — harvest journal backup export
+- Added a dedicated **Export harvest backup** action to the Harvest Log.
+- Exports all saved harvest entries to a versioned JSON file, including their resized photo data, GPS coordinates, notes, quantity, and timestamps. This is separate from the existing GeoJSON map/track backup so harvest records are not silently omitted from the map export.
+- Added an in-app privacy reminder: the backup contains sensitive hunting locations and photos and should be kept private.
+- Bumped the visible app build and service-worker shell cache to v14.5.20.
+- Added a regression check for the export control, versioned backup envelope, entry/photo inclusion, filename, privacy copy, and cache version.
+- Verification: `node run-tests.cjs` — **38/38 passed**. This is source-level automated verification; no browser/device test or deployment was performed.
