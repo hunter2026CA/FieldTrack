@@ -90,10 +90,20 @@ button{cursor:pointer;font-weight:650}button.primary{background:var(--accent);co
 .ft-wind-ring-label{color:#b8e47b;text-shadow:0 1px 3px #000,0 0 4px #000;font-size:11px;font-weight:800;white-space:nowrap}
 @media(max-width:760px){#windHuntPanel{max-height:31dvh;padding:8px}#windHuntOverlay{bottom:calc(112px + env(safe-area-inset-bottom))}}
 
+
+/* Harvest photo lightbox */
+#harvestPhotoViewer{position:fixed;inset:0;z-index:3000;background:#050805f2;display:none;align-items:center;justify-content:center;padding:18px;padding-bottom:calc(18px + env(safe-area-inset-bottom))}
+#harvestPhotoViewer.is-open{display:flex}
+#harvestPhotoViewer img{display:block;max-width:100%;max-height:calc(100dvh - 100px);width:auto;height:auto;object-fit:contain;border-radius:8px;touch-action:pan-x pan-y pinch-zoom}
+#harvestPhotoViewer .viewer-close{position:absolute;top:calc(12px + env(safe-area-inset-top));right:14px;width:auto;min-width:44px;min-height:44px;border-radius:50%;background:#253528;color:#fff;font-size:24px;z-index:1}
+#harvestPhotoViewer .viewer-caption{position:absolute;bottom:calc(12px + env(safe-area-inset-bottom));left:16px;right:16px;text-align:center;color:#f2f5ee;font-size:12px;text-shadow:0 1px 3px #000;pointer-events:none}
+.harvest-photo-button{display:block;width:auto;max-width:100%;padding:0;margin-top:7px;background:transparent;border:0;text-align:left}
+.harvest-photo-button img{display:block;max-width:100%;max-height:150px;border-radius:8px}
+.harvest-photo-button:focus-visible{outline:3px solid var(--accent);outline-offset:3px}
 </style>
 </head>
 <body>
-<header><div><div class="brand">FIELD<span>TRACK</span></div><div class="sub">Map-first prototype v14.5.20 • harvest backup export • floating map controls • collapsible wind analysis • live GPS follow • drag-to-measure • free-data-first • Nova Scotia rut overlays</div></div><div style="display:flex;flex-direction:column;align-items:flex-end;gap:3px"><span class="badge" title="FieldTrack version 14.5.20">v14.5.20</span><span id="connectionStatus" class="sub" role="status" aria-live="polite">Checking connection…</span></div></header>
+<header><div><div class="brand">FIELD<span>TRACK</span></div><div class="sub">Map-first prototype v14.5.22 • harvest photo viewer • harvest backup export • floating map controls • collapsible wind analysis • live GPS follow • drag-to-measure • free-data-first • Nova Scotia rut overlays</div></div><div style="display:flex;flex-direction:column;align-items:flex-end;gap:3px"><span class="badge" title="FieldTrack version 14.5.22">v14.5.22</span><span id="connectionStatus" class="sub" role="status" aria-live="polite">Checking connection…</span></div></header>
 <main>
 <aside>
  <div class="card"><h3>Map & terrain</h3>
@@ -241,6 +251,11 @@ button{cursor:pointer;font-weight:650}button.primary{background:var(--accent);co
 </div>
 
 </main>
+<div id="harvestPhotoViewer" role="dialog" aria-modal="true" aria-label="Harvest photo viewer" aria-hidden="true">
+ <button type="button" class="viewer-close" id="closeHarvestPhoto" aria-label="Close photo">×</button>
+ <img id="harvestPhotoFull" alt="Full-size harvest photo">
+ <div class="viewer-caption" id="harvestPhotoCaption">Harvest photo</div>
+</div>
 <div class="ft-map-tools"><button id="quickLocate" title="Show my location">◎ My location</button><button id="followMap" type="button" aria-pressed="false" title="Keep the map centred on your live GPS position">Follow: Off</button><button id="quickCrown" title="Toggle Crown land layer" aria-pressed="false">♧ Crown land</button><button id="quick3d" class="ft-map-mode" title="Switch to 3D satellite terrain">3D terrain</button><div id="mapModeStatus" class="ft-map-mode-status" role="status" aria-live="polite">2D map active</div></div>
 <nav class="ft-nav" aria-label="Map controls">
  <button type="button" data-action="layers" title="Map layers"><span>▱</span>Layers</button>
@@ -571,14 +586,37 @@ try{const stored=JSON.parse(localStorage.getItem('fieldtrack-harvest')||'[]');if
 $('harvestDate').value=new Date(Date.now()-new Date().getTimezoneOffset()*60000).toISOString().slice(0,16);
 function renderHarvestEntries(){
  $('harvestStatus').textContent=`${harvestEntries.length} harvest entr${harvestEntries.length===1?'y':'ies'} saved on this device.`;
- $('harvestList').innerHTML=harvestEntries.length?harvestEntries.slice().reverse().map(entry=>`<div class="saved-location"><div class="saved-location-title">${esc(entry.quantity)} × ${esc(entry.species||entry.type)}</div><div class="saved-location-meta">${esc(entry.type)} • ${esc(entry.date||'Date not recorded')}<br>${entry.coords?`${Number(entry.coords.lat).toFixed(5)}, ${Number(entry.coords.lng).toFixed(5)}`:'No GPS location'}${entry.notes?`<br>${esc(entry.notes)}`:''}</div>${entry.photo?`<img src="${entry.photo}" alt="Harvest photo" style="display:block;max-width:100%;max-height:150px;border-radius:8px;margin-top:7px">`:''}<div class="saved-location-actions"><button data-harvest-delete="${esc(entry.id)}">Delete</button></div></div>`).join(''):'<p>No harvest entries yet.</p>';
+ $('harvestList').innerHTML=harvestEntries.length?harvestEntries.slice().reverse().map(entry=>`<div class="saved-location"><div class="saved-location-title">${esc(entry.quantity)} × ${esc(entry.species||entry.type)}</div><div class="saved-location-meta">${esc(entry.type)} • ${esc(entry.date||'Date not recorded')}<br>${entry.coords?`${Number(entry.coords.lat).toFixed(5)}, ${Number(entry.coords.lng).toFixed(5)}`:'No GPS location'}${entry.notes?`<br>${esc(entry.notes)}`:''}</div>${entry.photo?`<button type="button" class="harvest-photo-button" data-harvest-view="${esc(entry.id)}" aria-label="View photo for ${esc(entry.species||entry.type)}"><img src="${entry.photo}" alt="Harvest photo thumbnail"><span class="sub">Tap to view photo</span></button>`:''}<div class="saved-location-actions"><button data-harvest-delete="${esc(entry.id)}">Delete</button></div></div>`).join(''):'<p>No harvest entries yet.</p>';
 }
+function openHarvestPhoto(entryId){const entry=harvestEntries.find(x=>x.id===entryId);if(!entry||!entry.photo)return;const viewer=$('harvestPhotoViewer');$('harvestPhotoFull').src=entry.photo;$('harvestPhotoCaption').textContent=`${entry.quantity} × ${entry.species||entry.type} • ${entry.date?new Date(entry.date).toLocaleDateString():'Harvest photo'}`;viewer.classList.add('is-open');viewer.setAttribute('aria-hidden','false');document.body.style.overflow='hidden';$('closeHarvestPhoto').focus()}
+function closeHarvestPhoto(){const viewer=$('harvestPhotoViewer');viewer.classList.remove('is-open');viewer.setAttribute('aria-hidden','true');$('harvestPhotoFull').removeAttribute('src');document.body.style.overflow=''}
+$('closeHarvestPhoto').addEventListener('click',closeHarvestPhoto);
+$('harvestPhotoViewer').addEventListener('click',e=>{if(e.target===$('harvestPhotoViewer'))closeHarvestPhoto()});
+document.addEventListener('keydown',e=>{if(e.key==='Escape'&&$('harvestPhotoViewer').classList.contains('is-open'))closeHarvestPhoto()});
 $('harvestUseLocation').addEventListener('click',()=>{if(!navigator.geolocation){$('harvestLocationStatus').textContent='GPS is not available in this browser.';return}$('harvestLocationStatus').textContent='Getting GPS location…';navigator.geolocation.getCurrentPosition(pos=>{harvestCoords={lat:pos.coords.latitude,lng:pos.coords.longitude,accuracy:pos.coords.accuracy};$('harvestLocationStatus').textContent=`GPS attached: ${harvestCoords.lat.toFixed(5)}, ${harvestCoords.lng.toFixed(5)} (±${Math.round(harvestCoords.accuracy)} m)`},err=>{$('harvestLocationStatus').textContent=`Could not get GPS location: ${err.message}`},{enableHighAccuracy:true,timeout:15000,maximumAge:30000})});
 $('harvestClearLocation').addEventListener('click',()=>{harvestCoords=null;$('harvestLocationStatus').textContent='No GPS location attached.'});
 $('harvestPhoto').addEventListener('change',()=>{const file=$('harvestPhoto').files&&$('harvestPhoto').files[0];harvestPhotoData=null;if(!file){$('harvestPhotoStatus').textContent='No photo selected.';return}if(!file.type.startsWith('image/')){$('harvestPhotoStatus').textContent='Please choose an image.';return}if(file.size>15*1024*1024){$('harvestPhotoStatus').textContent='Photo is larger than 15 MB. Choose a smaller image.';$('harvestPhoto').value='';return}const reader=new FileReader();reader.onload=()=>{const img=new Image();img.onload=()=>{const scale=Math.min(1,1280/Math.max(img.width,img.height)),canvas=document.createElement('canvas');canvas.width=Math.max(1,Math.round(img.width*scale));canvas.height=Math.max(1,Math.round(img.height*scale));canvas.getContext('2d').drawImage(img,0,0,canvas.width,canvas.height);harvestPhotoData=canvas.toDataURL('image/jpeg',.72);$('harvestPhotoStatus').textContent='Photo ready (resized for local storage).'};img.onerror=()=>{$('harvestPhotoStatus').textContent='Could not read this image.'};img.src=reader.result};reader.onerror=()=>{$('harvestPhotoStatus').textContent='Could not read this image.'};reader.readAsDataURL(file)});
 $('saveHarvest').addEventListener('click',()=>{const quantity=Number($('harvestQuantity').value),date=$('harvestDate').value;if(!Number.isInteger(quantity)||quantity<1||quantity>99){$('harvestStatus').textContent='Quantity must be a whole number from 1 to 99.';return}if(!date||!Number.isFinite(Date.parse(date))){$('harvestStatus').textContent='Choose a valid harvest date and time.';return}const entry={id:makePinId(),type:$('harvestType').value,species:$('harvestSpecies').value.trim().slice(0,60),quantity,date:new Date(date).toISOString(),coords:harvestCoords,notes:$('harvestNotes').value.trim().slice(0,500),photo:harvestPhotoData};const next=[...harvestEntries,entry];if(!saveLocal('fieldtrack-harvest',next)){$('harvestStatus').textContent='Could not save: device storage may be full. Try removing a photo or exporting your browser data.';return}harvestEntries=next;$('harvestSpecies').value='';$('harvestQuantity').value='1';$('harvestNotes').value='';$('harvestPhoto').value='';$('harvestPhotoStatus').textContent='No photo selected.';harvestPhotoData=null;harvestCoords=null;$('harvestLocationStatus').textContent='No GPS location attached.';renderHarvestEntries();});
-$('harvestList').addEventListener('click',e=>{const button=e.target.closest('[data-harvest-delete]');if(!button)return;const id=button.dataset.harvestDelete;if(!confirm('Delete this harvest entry from this device?'))return;const next=harvestEntries.filter(x=>x.id!==id);if(saveLocal('fieldtrack-harvest',next)){harvestEntries=next;renderHarvestEntries()}else $('harvestStatus').textContent='Could not update local storage.'});
-$('exportHarvest').addEventListener('click',()=>{const backup={format:'FieldTrackHarvestBackup',formatVersion:1,exportedAt:new Date().toISOString(),entries:harvestEntries};const blob=new Blob([JSON.stringify(backup,null,2)],{type:'application/json'}),url=URL.createObjectURL(blob),a=document.createElement('a');a.href=url;a.download='fieldtrack-harvest-backup.json';document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),1000);$('harvestStatus').textContent=`Exported ${harvestEntries.length} harvest entr${harvestEntries.length===1?'y':'ies'} with attached photos. Keep the backup somewhere safe.`});
+$('harvestList').addEventListener('click',e=>{const photo=e.target.closest('[data-harvest-view]');if(photo){openHarvestPhoto(photo.dataset.harvestView);return}const button=e.target.closest('[data-harvest-delete]');if(!button)return;const id=button.dataset.harvestDelete;if(!confirm('Delete this harvest entry from this device?'))return;const next=harvestEntries.filter(x=>x.id!==id);if(saveLocal('fieldtrack-harvest',next)){harvestEntries=next;renderHarvestEntries()}else $('harvestStatus').textContent='Could not update local storage.'});
+$('exportHarvest').addEventListener('click',async()=>{
+ const backup={format:'FieldTrackHarvestBackup',formatVersion:1,exportedAt:new Date().toISOString(),entries:harvestEntries};
+ const json=JSON.stringify(backup,null,2),filename='fieldtrack-harvest-backup.json',blob=new Blob([json],{type:'application/json'});
+ const file=typeof File==='function'?new File([blob],filename,{type:'application/json'}):null;
+ const canShareFile=!!(file&&navigator.share&&(!navigator.canShare||navigator.canShare({files:[file]})));
+ if(canShareFile){
+  try{await navigator.share({files:[file],title:'FieldTrack harvest backup',text:'Your private FieldTrack harvest records backup.'});$('harvestStatus').textContent=`Share sheet opened for ${harvestEntries.length} harvest entr${harvestEntries.length===1?'y':'ies'}. Choose Save to Files to keep the backup.`;return}
+  catch(error){if(error&&error.name==='AbortError'){$('harvestStatus').textContent='Export cancelled. Your harvest records have not been changed.';return}}
+ }
+ const url=URL.createObjectURL(blob);
+ if(/iPhone|iPad|iPod/i.test(navigator.userAgent)){
+  const opened=window.open(url,'_blank');
+  $('harvestStatus').textContent=opened?'Backup opened in a new tab. Use Share, then Save to Files.':'Your browser blocked the backup tab. Allow pop-ups for FieldTrack and try again.';
+ }else{
+  const a=document.createElement('a');a.href=url;a.download=filename;document.body.appendChild(a);a.click();a.remove();
+  $('harvestStatus').textContent=`Backup download started for ${harvestEntries.length} harvest entr${harvestEntries.length===1?'y':'ies'}. Keep the file somewhere safe.`;
+ }
+ setTimeout(()=>URL.revokeObjectURL(url),60000);
+});
 renderHarvestEntries();
 function makePinId(){return window.crypto&&window.crypto.randomUUID?window.crypto.randomUUID():`pin-${Date.now()}-${Math.random().toString(36).slice(2,8)}`}
 function normalizePin(p){

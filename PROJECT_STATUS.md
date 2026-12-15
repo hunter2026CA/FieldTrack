@@ -147,3 +147,12 @@ The LandZone map overlay was adjusted to the user's supplied reference layout: g
 - Service-worker shell cache and visible build label updated to v14.5.20.
 - Automated regression suite: **38/38 passed**.
 - Not deployed or tested on an iPhone. GitHub write credentials are not available in this workspace; user must upload/commit the package and then test the export on device.
+
+
+## v14.5.21 — iPhone-friendly harvest backup export (2026-12-15)
+- Replaced the download-only harvest export with native file sharing on supported iPhones, plus a browser-tab fallback and desktop download fallback.
+- Preserved the existing versioned JSON backup payload and local harvest records.
+- Pending real-device verification on the user's iPhone after GitHub Pages deployment.
+
+### Latest update — v14.5.22
+Harvest entries now show a tappable photo thumbnail. Selecting it opens the attached image in a full-screen mobile-friendly viewer; close via the X, backdrop, or Escape key. Photos remain part of harvest backup exports. Automated source checks: 40/40 passed. Not yet tested on a physical iPhone or deployed to GitHub Pages.

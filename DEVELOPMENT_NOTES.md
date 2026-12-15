@@ -480,3 +480,16 @@ The first Nova Scotia rut-map package contains two map overlays only: Whitetail 
 - Bumped the visible app build and service-worker shell cache to v14.5.20.
 - Added a regression check for the export control, versioned backup envelope, entry/photo inclusion, filename, privacy copy, and cache version.
 - Verification: `node run-tests.cjs` — **38/38 passed**. This is source-level automated verification; no browser/device test or deployment was performed.
+
+
+## v14.5.21 — iPhone-friendly harvest backup export
+- Reworked the harvest backup action to use the native Web Share sheet when file sharing is supported, allowing iPhone users to choose **Save to Files**.
+- Added an iPhone browser fallback that opens the JSON backup in a new tab with instructions to use Share → Save to Files; desktop browsers retain a direct download fallback.
+- Kept the backup JSON format and harvest data unchanged. Export cancellation is reported without modifying saved records.
+- Advanced the service-worker shell cache to v14.5.21.
+
+## v14.5.22 — Harvest photo viewer
+- Saved harvest photo thumbnails are now explicit buttons. Tapping one opens its attached photo in a full-screen dark viewer sized for mobile screens.
+- The viewer has an accessible dialog label, close button, backdrop-to-close behavior, Escape-key close behavior, and restores page scrolling when closed.
+- The original photo data remains attached to the harvest entry and therefore remains included in the existing JSON harvest backup.
+- Added a focused regression test for photo-viewer markup, entry selection, closing behavior, mobile image sizing, and backup retention.
