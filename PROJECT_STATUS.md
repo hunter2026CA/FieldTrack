@@ -154,10 +154,10 @@ The LandZone map overlay was adjusted to the user's supplied reference layout: g
 - Preserved the existing versioned JSON backup payload and local harvest records.
 - Pending real-device verification on the user's iPhone after GitHub Pages deployment.
 
-### Latest update — v14.5.22
+### Latest update — v14.5.23
 Harvest entries now show a tappable photo thumbnail. Selecting it opens the attached image in a full-screen mobile-friendly viewer; close via the X, backdrop, or Escape key. Photos remain part of harvest backup exports. Automated source checks: 40/40 passed. Not yet tested on a physical iPhone or deployed to GitHub Pages.
 
 
 ## 2026-12-21 — Roads & Trails overlay implementation
 
-Implemented a first functional 2D satellite Roads & Trails overlay in the v14.5.22 source baseline. Independent persistent toggle, orange OSM linework, map-bounds queries, movement debounce/request cancellation, zoom threshold, and coverage/access caveats are documented in `ROADS_TRAILS_OVERLAY_v14_5_23.md`. Added `tests/test_roads_trails_overlay_v14_5_23.cjs`. Full automated suite passed 41/41. Not deployed; 3D synchronization and offline caching remain future work.
+Implemented a first functional 2D satellite Roads & Trails overlay in the v14.5.23 source baseline. Independent persistent toggle, orange OSM linework, map-bounds queries, movement debounce/request cancellation, zoom threshold, and coverage/access caveats are documented in `ROADS_TRAILS_OVERLAY_v14_5_23.md`. Added `tests/test_roads_trails_overlay_v14_5_23.cjs`. Full automated suite passed 41/41. Not deployed; 3D synchronization and offline caching remain future work.

@@ -12,5 +12,5 @@ ok(/viewer\.classList\.add\('is-open'\)/.test(s),'viewer is displayed when a pho
 ok(/max-height:calc\(100dvh - 100px\)/.test(s),'full-size photo is contained within mobile viewport');
 ok(/Tap to view photo/.test(s),'thumbnail tells users it can be opened');
 ok(/entries:harvestEntries/.test(s),'photo remains part of harvest backup entries');
-ok(/fieldtrack-shell-v14\.5\.22/.test(sw),'service worker cache version advanced');
+ok(/fieldtrack-shell-v14\.5\.23/.test(sw),'service worker cache version advanced');
 console.log('PASS: harvest photos open in an accessible full-screen viewer and remain in backups.');

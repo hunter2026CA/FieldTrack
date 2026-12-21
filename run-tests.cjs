@@ -29,3 +29,5 @@ for (const file of files) {
 }
 process.stdout.write(`\nFieldTrack checks: ${passed}/${files.length} passed.\n`);
 if (passed !== files.length) process.exitCode = 1;
+
+require('./tests/test_visible_version_v14_5_23.cjs');
