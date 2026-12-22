@@ -493,3 +493,10 @@ The first Nova Scotia rut-map package contains two map overlays only: Whitetail 
 - The viewer has an accessible dialog label, close button, backdrop-to-close behavior, Escape-key close behavior, and restores page scrolling when closed.
 - The original photo data remains attached to the harvest entry and therefore remains included in the existing JSON harvest backup.
 - Added a focused regression test for photo-viewer markup, entry selection, closing behavior, mobile image sizing, and backup retention.
+
+
+## v14.5.24 — Roads & Trails endpoint correction (2026-12-22)
+
+- Investigated the actual v14.5.23 package after the user reported the layer showed unavailable. The toggle and GeoJSON renderer existed, but requests targeted `overpass-api.de`, which current OpenStreetMap guidance describes as overloaded and discourages for read-only app/website use.
+- Changed the single interactive request endpoint to `https://overpass.private.coffee/api/interpreter`. Its operator documents use in projects and states commercial use is permitted. No multi-endpoint fan-out or automatic failover was added. OSM attribution and explicit unavailable/off status remain.
+- Added endpoint regression coverage. Live endpoint response, browser CORS and iPhone rendering are not verified because this workspace has no outbound DNS/network access. No GitHub push or Pages deployment was performed; no authenticated GitHub connection or configured remote is available.

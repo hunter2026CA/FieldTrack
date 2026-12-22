@@ -161,3 +161,7 @@ Harvest entries now show a tappable photo thumbnail. Selecting it opens the atta
 ## 2026-12-21 — Roads & Trails overlay implementation
 
 Implemented a first functional 2D satellite Roads & Trails overlay in the v14.5.23 source baseline. Independent persistent toggle, orange OSM linework, map-bounds queries, movement debounce/request cancellation, zoom threshold, and coverage/access caveats are documented in `ROADS_TRAILS_OVERLAY_v14_5_23.md`. Added `tests/test_roads_trails_overlay_v14_5_23.cjs`. Full automated suite passed 41/41. Not deployed; 3D synchronization and offline caching remain future work.
+
+
+## Current build — v14.5.24 (2026-12-22)
+Roads & Trails now queries the Private.coffee Overpass endpoint rather than the overloaded FOSSGIS endpoint. This code-level correction follows the endpoint operator's published usage guidance; it does not guarantee uptime or complete trail coverage. Live request and iPhone map rendering still require verification. See `ROADS_TRAILS_OVERLAY_v14_5_24.md`.

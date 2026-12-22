@@ -12,5 +12,5 @@ ok(/Allow pop-ups for FieldTrack/.test(s),'blocked popup gives actionable feedba
 ok(/a\.download=filename/.test(s),'desktop download fallback remains');
 ok(/format:'FieldTrackHarvestBackup',formatVersion:1/.test(s),'existing versioned backup format remains');
 ok(/entries:harvestEntries/.test(s),'backup includes saved harvest entries');
-ok(/fieldtrack-shell-v14\.5\.23/.test(sw),'service worker cache version advanced');
+ok(/fieldtrack-shell-v14\.5\.24/.test(sw),'service worker cache version advanced');
 console.log('PASS: harvest export supports native file sharing, iPhone fallback, and desktop download.');
