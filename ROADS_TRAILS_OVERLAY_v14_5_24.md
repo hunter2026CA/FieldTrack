@@ -1,4 +1,4 @@
-# Roads & Trails overlay — v14.5.24 implementation note
+# Roads & Trails overlay — v14.5.25 implementation note
 
 ## Implemented in the v14.5.22 source baseline
 - Added an independent **Highlight roads & trails** checkbox to Map & terrain.
@@ -22,6 +22,6 @@
 - This is a local build artifact only; it has not been deployed to GitHub Pages.
 
 
-## v14.5.24 endpoint correction
+## v14.5.25 endpoint correction
 
 The interactive layer now queries `overpass.private.coffee`, whose operator documents the endpoint for project use, instead of the overloaded FOSSGIS endpoint whose current guidance discourages read-only app/website use. OSM attribution is retained. This is not proof of service uptime, browser CORS success, or complete local trail coverage; live iPhone verification remains necessary.

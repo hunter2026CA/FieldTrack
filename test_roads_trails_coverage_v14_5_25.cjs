@@ -1,0 +1,12 @@
+'use strict';
+const fs=require('node:fs');
+const assert=require('node:assert/strict');
+const html=fs.readFileSync(require('node:path').join(__dirname,'..','index.html'),'utf8');
+assert.ok(html.includes("b.getSouth().toFixed(5),b.getWest().toFixed(5),b.getNorth().toFixed(5),b.getEast().toFixed(5)"),'use precise bounds to avoid clipping route fragments at viewport edges');
+assert.ok(html.includes('[out:json][timeout:45]'),'allow larger rural trail queries more time');
+for(const tag of ['living_street','pedestrian']) assert.ok(html.includes(tag),`include additional mapped way class ${tag}`);
+assert.ok(html.includes('abandoned:highway'),'include mapped legacy/abandoned tracks');
+assert.ok(html.includes('disused:highway'),'include mapped disused tracks');
+assert.ok(html.includes('man_made=cutline'),'include mapped forestry cutlines as distinct route-like features');
+assert.ok(html.includes("fieldtrack_route_kind:(e.tags||{}).man_made==='cutline'?'forestry-cutline'"),'classify forestry cutlines for future distinct styling');
+console.log('PASS: expanded trail classes, legacy routes, forestry cutlines, longer query timeout and precise viewport bounds verified.');
