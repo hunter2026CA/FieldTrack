@@ -7,5 +7,5 @@ ok(/entries:harvestEntries/.test(s),'backup contains all harvest entries');
 ok(/photo:harvestPhotoData/.test(s),'harvest entries retain attached photo data');
 ok(/fieldtrack-harvest-backup\.json/.test(s),'backup uses a clear JSON filename');
 ok(/Harvest backup includes entries and resized photos/.test(s),'UI explains what is included');
-ok(/fieldtrack-shell-v14\.5\.25/.test(fs.readFileSync('sw.js','utf8')),'service worker cache version advanced');
+ok(/fieldtrack-shell-v14\.5\.27/.test(fs.readFileSync('sw.js','utf8')),'service worker cache version advanced');
 console.log('PASS: harvest journal can be exported as a separate versioned JSON backup including photo data.');

@@ -5,7 +5,7 @@ assert.match(html,/function roadsTrailsBounds\(\)/,'viewport requests must be ge
 assert.match(html,/const radius=z<7\?\.35:z<9\?\.6:z<11\?1\.0:null/,'regional zoom requests stay bounded instead of disabling the layer');
 assert.doesNotMatch(html,/if\s*\(map\.getZoom\(\)\s*<\s*11\)/,'no zoom-11 loading gate');
 assert.match(html,/overpass\.private\.coffee/);assert.match(html,/overpass-api\.de/);assert.match(html,/overpass\.kumi\.systems/,'three independent public Overpass endpoints');
-assert.match(html,/roadsTrailsCache/);assert.match(html,/fieldtrack-roads-trails-cache-v2/,'successful data is cached locally');
+assert.match(html,/roadsTrailsCache/);assert.match(html,/fieldtrack-roads-trails-cache-v3/,'successful data is cached locally');
 assert.match(html,/roadsTrailsSeen\.has\(id\)/,'new requests merge without deleting loaded trail segments');
 assert.match(html,/way\[highway~.*track.*path/);assert.match(html,/abandoned:highway/);assert.match(html,/disused:highway/);assert.match(html,/man_made=cutline/);
 assert.match(html,/map\.on\('moveend zoomend'/,'map pans and zooms trigger a debounced load');

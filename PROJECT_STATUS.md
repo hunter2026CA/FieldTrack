@@ -170,3 +170,7 @@ Roads & Trails now queries the Private.coffee Overpass endpoint rather than the 
 ## 2026-12-23 — Roads & Trails coverage follow-up
 
 Prepared v14.5.26 with expanded OSM way/lifecycle classes, forestry cutline retrieval, longer query timeout, and higher-precision viewport bounds. Added a regression test and implementation note. This is a coverage-recall improvement, not a guarantee of complete local trail coverage; see `ROADS_TRAILS_OVERLAY_v14_5_25.md`. Not deployed; live server and iPhone verification still required.
+
+
+## Current build — v14.5.27 (2026-12-23)
+Prepared multi-source trail coverage update using OpenStreetMap plus the official Nova Scotia NSTDB Roads, Trails and Rails Break Line GeoJSON feed, queried by visible map bounds and merged into the existing overlay. Includes provenance, stable feature IDs, cache v3, and service-worker cache version bump. Focused tests pass 8/8. Not deployed; live API and on-device checks still required. ATVANS/SANS data feeds remain future partnership/licensing candidates.

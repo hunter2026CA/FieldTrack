@@ -1,7 +1,7 @@
 'use strict';
 const fs=require('fs'),assert=require('assert');
 const s=fs.readFileSync('index.html','utf8');
-assert(s.includes('v14.5.25'),'version label must advance');
+assert(s.includes('v14.5.27'),'version label must advance');
 assert(s.includes('Clear top-down waterfowl silhouette'),'bird silhouette must be explicitly documented');
 assert(s.includes('viewBox="0 0 80 80"'),'bird must use a clear, scalable SVG');
 assert(s.includes('M39 3') && s.includes('L43 11'),'bill/head must be at the front/top of the flying bird');

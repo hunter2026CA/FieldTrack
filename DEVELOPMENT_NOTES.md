@@ -508,3 +508,10 @@ The first Nova Scotia rut-map package contains two map overlays only: Whitetail 
 - Expanded retrieval to include additional mapped highway classes, lifecycle-tagged abandoned/disused track and path ways, and tagged forestry cutlines; increased Overpass timeout to 45 seconds and bbox precision to five decimal places to reduce viewport-edge omissions.
 - Added a focused coverage regression test. This improves recall only for data present in OpenStreetMap; it cannot recover unmapped informal trails. Cutlines are forestry corridors and must not be presented as confirmed usable/public trails.
 - Live data coverage and deployed iPhone behavior remain unverified. No GitHub credentials/remote are configured, so no push or deployment occurred.
+
+
+## v14.5.27 — Multi-source Roads & Trails (2026-12-23)
+- Added the Nova Scotia Topographic Database Roads, Trails and Rails Break Line GeoJSON dataset as an independent, viewport-filtered source alongside OpenStreetMap. The provincial dataset lists 41,052 line features and is available under the Nova Scotia Open Government Licence.
+- Merged provincial and OSM features in the same overlay with source labels, stable geometry-based duplicate keys, and a new local cache namespace.
+- Bumped the service-worker shell cache to v14.5.27 so GitHub Pages clients can receive the new app shell.
+- Added a focused multi-source regression test. Focused release checks: 8/8 passed; full legacy suite still contains version-specific and older-behavior assertions that need maintenance. Live provincial API and iPhone deployment checks remain outstanding.

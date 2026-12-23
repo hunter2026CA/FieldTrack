@@ -1,0 +1,12 @@
+'use strict';
+const fs=require('node:fs');const assert=require('node:assert/strict');
+const html=fs.readFileSync(require('node:path').join(__dirname,'..','index.html'),'utf8');
+assert.match(html,/Map-first prototype v14\.5\.27/,'visible app version must be bumped');
+assert.match(html,/data\.novascotia\.ca\/resource\/845c-gbqt\.geojson/,'official provincial NSTDB break-line source must be integrated');
+assert.match(html,/within_box\(the_geom,\$\{north\},\$\{west\},\$\{south\},\$\{east\}\)/,'provincial source must be spatially filtered to the current viewport in Socrata coordinate order');
+assert.match(html,/OpenStreetMap/,'OSM source must remain enabled');
+assert.match(html,/fieldtrack_source:'Nova Scotia Topographic Database'/,'provincial features must retain provenance');
+assert.match(html,/stableTrailHash/,'provincial features need stable deduplication IDs');
+assert.match(html,/ROADS_TRAILS_CACHE_KEY='fieldtrack-roads-trails-cache-v3'/,'multi-source cache must use a new version');
+assert.match(html,/addRoadsTrailsFeatures\(features\)/,'both sources must merge through shared deduplication');
+console.log('PASS multi-source roads and trails integration v14.5.27');
