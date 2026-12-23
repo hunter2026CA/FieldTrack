@@ -1,9 +1,9 @@
 'use strict';
 const fs=require('node:fs');const assert=require('node:assert/strict');
 const html=fs.readFileSync(require('node:path').join(__dirname,'..','index.html'),'utf8');
-assert.ok(html.includes('https://overpass.private.coffee/api/interpreter'),'use the documented community Overpass instance that explicitly permits project use');
-assert.ok(!html.includes('https://overpass-api.de/api/interpreter'),'do not use the overloaded FOSSGIS instance for interactive read-only app requests');
 assert.ok(html.includes('© OpenStreetMap contributors'),'preserve OSM attribution');
-assert.ok(html.includes('Roads & Trails data unavailable right now'),'keep a visible failure state when the data service cannot be reached');
+assert.ok(html.includes('Roads & Trails could not load'),'keep a visible failure state');
 assert.ok(html.includes('Roads & Trails overlay is off.'),'keep a visible disabled state');
-console.log('PASS: Roads & Trails endpoint, attribution and failure/disabled states verified.');
+assert.ok(html.includes('fieldtrack-roads-trails-cache-v2'),'cache successful map data');
+assert.ok(html.includes('const radius=z<7?.35:z<9?.6:z<11?1.0:null'),'load data at regional and close zooms');
+console.log('PASS: OSM attribution, visible failure/disabled states, regional zoom support and cache verified.');

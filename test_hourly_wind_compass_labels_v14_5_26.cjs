@@ -1,0 +1,10 @@
+'use strict';
+const fs=require('node:fs');const assert=require('node:assert/strict');
+const html=fs.readFileSync(require('node:path').join(__dirname,'..','index.html'),'utf8');
+assert.match(html,/const directionText=Number\.isFinite\(direction\)\?cardinal16\(direction\)/,'selected-hour summary uses compass abbreviation');
+assert.match(html,/Number\.isFinite\(dir\)\?cardinal16\(dir\):'—'/,'hourly cards use compass abbreviation');
+assert.match(html,/windDir'\)\.textContent=wind\?wind\.fromLabel/,'current wind field uses compass abbreviation');
+assert.match(html,/function cardinal16\(degrees\)/,'16-point compass labels are supported');
+assert.match(html,/wind_speed_10m/,'wind speed remains separately available');
+assert.doesNotMatch(html,/Number\.isFinite\(dir\)\?Math\.round\(dir\)\+'°'/,'hourly direction is no longer displayed as degrees');
+console.log('PASS: hourly cards, selected-hour detail and current wind direction display compass abbreviations; speed remains separate.');

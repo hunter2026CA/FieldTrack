@@ -495,14 +495,14 @@ The first Nova Scotia rut-map package contains two map overlays only: Whitetail 
 - Added a focused regression test for photo-viewer markup, entry selection, closing behavior, mobile image sizing, and backup retention.
 
 
-## v14.5.25 — Roads & Trails endpoint correction (2026-12-22)
+## v14.5.26 — Roads & Trails endpoint correction (2026-12-22)
 
 - Investigated the actual v14.5.23 package after the user reported the layer showed unavailable. The toggle and GeoJSON renderer existed, but requests targeted `overpass-api.de`, which current OpenStreetMap guidance describes as overloaded and discourages for read-only app/website use.
 - Changed the single interactive request endpoint to `https://overpass.private.coffee/api/interpreter`. Its operator documents use in projects and states commercial use is permitted. No multi-endpoint fan-out or automatic failover was added. OSM attribution and explicit unavailable/off status remain.
 - Added endpoint regression coverage. Live endpoint response, browser CORS and iPhone rendering are not verified because this workspace has no outbound DNS/network access. No GitHub push or Pages deployment was performed; no authenticated GitHub connection or configured remote is available.
 
 
-## v14.5.25 — Roads & Trails coverage improvement (2026-12-23)
+## v14.5.26 — Roads & Trails coverage improvement (2026-12-23)
 
 - User reports the unavailable error is gone, but many visible trails and portions of trails are missing. Inspected the actual v14.5.24 source rather than treating this as another endpoint failure.
 - Expanded retrieval to include additional mapped highway classes, lifecycle-tagged abandoned/disused track and path ways, and tagged forestry cutlines; increased Overpass timeout to 45 seconds and bbox precision to five decimal places to reduce viewport-edge omissions.

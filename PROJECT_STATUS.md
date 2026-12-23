@@ -163,10 +163,10 @@ Harvest entries now show a tappable photo thumbnail. Selecting it opens the atta
 Implemented a first functional 2D satellite Roads & Trails overlay in the v14.5.23 source baseline. Independent persistent toggle, orange OSM linework, map-bounds queries, movement debounce/request cancellation, zoom threshold, and coverage/access caveats are documented in `ROADS_TRAILS_OVERLAY_v14_5_23.md`. Added `tests/test_roads_trails_overlay_v14_5_23.cjs`. Full automated suite passed 41/41. Not deployed; 3D synchronization and offline caching remain future work.
 
 
-## Current build — v14.5.25 (2026-12-22)
+## Current build — v14.5.26 (2026-12-22)
 Roads & Trails now queries the Private.coffee Overpass endpoint rather than the overloaded FOSSGIS endpoint. This code-level correction follows the endpoint operator's published usage guidance; it does not guarantee uptime or complete trail coverage. Live request and iPhone map rendering still require verification. See `ROADS_TRAILS_OVERLAY_v14_5_24.md`.
 
 
 ## 2026-12-23 — Roads & Trails coverage follow-up
 
-Prepared v14.5.25 with expanded OSM way/lifecycle classes, forestry cutline retrieval, longer query timeout, and higher-precision viewport bounds. Added a regression test and implementation note. This is a coverage-recall improvement, not a guarantee of complete local trail coverage; see `ROADS_TRAILS_OVERLAY_v14_5_25.md`. Not deployed; live server and iPhone verification still required.
+Prepared v14.5.26 with expanded OSM way/lifecycle classes, forestry cutline retrieval, longer query timeout, and higher-precision viewport bounds. Added a regression test and implementation note. This is a coverage-recall improvement, not a guarantee of complete local trail coverage; see `ROADS_TRAILS_OVERLAY_v14_5_25.md`. Not deployed; live server and iPhone verification still required.
