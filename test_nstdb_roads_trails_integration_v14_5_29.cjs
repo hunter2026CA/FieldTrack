@@ -1,0 +1,11 @@
+const fs=require('node:fs');
+const assert=require('node:assert/strict');
+const html=fs.readFileSync(require('node:path').join(__dirname,'..','index.html'),'utf8');
+assert.ok(html.includes("const nstdbRoadsServiceUrl='https://nsgiwa.novascotia.ca/arcgis/rest/services/BASE/BASE_NSTDB_10k_Roads_UT83/MapServer'"),'use official Nova Scotia NSTDB Roads MapServer');
+assert.ok(html.includes('layers:[7,8,10]'),'request confirmed Highways, Roads (including TRACK/TRAIL), and Non Vehicle Features layers');
+assert.ok(html.includes('L.esri.dynamicMapLayer'),'render the provincial service as a Leaflet dynamic map layer');
+assert.ok(html.includes("if(nstdbRoadsLayer&&!map.hasLayer(nstdbRoadsLayer))nstdbRoadsLayer.addTo(map)"),'enable provincial layer with the Roads & Trails toggle');
+assert.ok(html.includes("if(nstdbRoadsLayer&&map.hasLayer(nstdbRoadsLayer))map.removeLayer(nstdbRoadsLayer)"),'remove provincial layer when the toggle is disabled');
+assert.ok(html.includes('OpenStreetMap routes will still be shown'),'retain OSM fallback if the provincial service fails');
+assert.ok(html.includes('Map-first prototype v14.5.29'),'advance visible build');
+console.log('PASS: NSTDB official map service, confirmed layer IDs, toggle lifecycle, OSM fallback, and v14.5.29 label verified.');

@@ -8,5 +8,5 @@ assert.ok(html.includes('while(roadsTrailsCache.size>40)'),'bound cache memory')
 assert.ok(html.includes('Existing map lines were retained'),'do not clear useful map data when both services fail');
 assert.ok(!html.includes('roadsTrailsAbort.abort()'),'do not cancel an in-progress viewport request on every pan');
 assert.ok(html.includes('function windDirectionLabel(degrees)'),'hourly wind labels use compass words rather than raw degrees');
-assert.ok(html.includes('Map-first prototype v14.5.28'),'visible app version bumped');
+assert.ok(html.includes('Map-first prototype v14.5.29'),'visible app version bumped');
 console.log('PASS: backup endpoints, bounded viewport cache, request deduplication, stale-result protection and wind compass labels verified.');
