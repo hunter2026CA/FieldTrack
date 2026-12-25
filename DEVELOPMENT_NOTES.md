@@ -495,23 +495,39 @@ The first Nova Scotia rut-map package contains two map overlays only: Whitetail 
 - Added a focused regression test for photo-viewer markup, entry selection, closing behavior, mobile image sizing, and backup retention.
 
 
-## v14.5.26 — Roads & Trails endpoint correction (2026-12-22)
+## v14.5.25 — Roads & Trails endpoint correction (2026-12-22)
 
 - Investigated the actual v14.5.23 package after the user reported the layer showed unavailable. The toggle and GeoJSON renderer existed, but requests targeted `overpass-api.de`, which current OpenStreetMap guidance describes as overloaded and discourages for read-only app/website use.
 - Changed the single interactive request endpoint to `https://overpass.private.coffee/api/interpreter`. Its operator documents use in projects and states commercial use is permitted. No multi-endpoint fan-out or automatic failover was added. OSM attribution and explicit unavailable/off status remain.
 - Added endpoint regression coverage. Live endpoint response, browser CORS and iPhone rendering are not verified because this workspace has no outbound DNS/network access. No GitHub push or Pages deployment was performed; no authenticated GitHub connection or configured remote is available.
 
 
-## v14.5.26 — Roads & Trails coverage improvement (2026-12-23)
+## v14.5.25 — Roads & Trails coverage improvement (2026-12-23)
 
 - User reports the unavailable error is gone, but many visible trails and portions of trails are missing. Inspected the actual v14.5.24 source rather than treating this as another endpoint failure.
 - Expanded retrieval to include additional mapped highway classes, lifecycle-tagged abandoned/disused track and path ways, and tagged forestry cutlines; increased Overpass timeout to 45 seconds and bbox precision to five decimal places to reduce viewport-edge omissions.
 - Added a focused coverage regression test. This improves recall only for data present in OpenStreetMap; it cannot recover unmapped informal trails. Cutlines are forestry corridors and must not be presented as confirmed usable/public trails.
 - Live data coverage and deployed iPhone behavior remain unverified. No GitHub credentials/remote are configured, so no push or deployment occurred.
 
+## v14.5.26 — hourly compass labels and Nova Scotia trail-source research (2026-12-24)
+- Changed hourly wind forecast cards and the selected-hour summary from numeric degrees to 16-point compass abbreviations (N, NNE, NE … NNW). Numeric bearings remain internal for map arrows and wind geometry.
+- Updated the visible app build label and service-worker shell cache to v14.5.26 so deployed clients can receive the changed shell.
+- Researched and documented an additional official Nova Scotia trail/road source: the NSTDB Roads, Trails and Rails line layer, licensed under the Nova Scotia Open Government Licence. Its service must be inspected for queryable line-layer IDs and spatial-query support before integrating it; this build does not yet draw NSTDB features.
+- Added a regression check for the 16-point conversion and both hourly display locations.
+- Verification: `node run-tests.cjs` — **45/45 checks passed**. This is source-level verification; no live Overpass/NSTDB requests or iPhone rendering were performed.
+- Deployment blocker: no authenticated GitHub write access in this workspace. User must upload/commit the package contents to `hunter2026CA/FieldTrack`; live trail coverage must then be tested on-device.
 
-## v14.5.27 — Multi-source Roads & Trails (2026-12-23)
-- Added the Nova Scotia Topographic Database Roads, Trails and Rails Break Line GeoJSON dataset as an independent, viewport-filtered source alongside OpenStreetMap. The provincial dataset lists 41,052 line features and is available under the Nova Scotia Open Government Licence.
-- Merged provincial and OSM features in the same overlay with source labels, stable geometry-based duplicate keys, and a new local cache namespace.
-- Bumped the service-worker shell cache to v14.5.27 so GitHub Pages clients can receive the new app shell.
-- Added a focused multi-source regression test. Focused release checks: 8/8 passed; full legacy suite still contains version-specific and older-behavior assertions that need maintenance. Live provincial API and iPhone deployment checks remain outstanding.
+
+## v14.5.27 — corrected next-build versioning (2026-12-24)
+- Used the user's uploaded v14.5.26 package as the source baseline; advanced the visible app label and service-worker cache key to v14.5.27.
+- Updated regression assertions to expect v14.5.27 and renamed the focused hourly-wind regression test accordingly. No feature behavior was changed in this version-only correction.
+- Verification: `node run-tests.cjs` run against the extracted package; this checks source-level regressions, not live map services or iPhone deployment.
+
+## v14.5.28 — Roads & Trails request resilience (2026-12-25)
+- Started from the user's v14.5.27 package and advanced the visible version and service-worker shell cache to v14.5.28.
+- Replaced abort-on-every-pan behavior with request sequencing: older viewport requests may finish and populate cache but cannot overwrite the newest view.
+- Added a sequential secondary Overpass endpoint, in-flight request deduplication, and a bounded 40-viewport memory cache. Existing rendered routes are retained when both services fail.
+- Confirmed the hourly forecast cards and selected-hour detail already use 16-point compass abbreviations; preserved this behavior and included it in regression coverage.
+- Researched the official NSTDB Roads, Trails and Rails Break Line Layer: 41,052 line features, updated May 5, 2026, Nova Scotia Open Government Licence. Documented its GeoJSON and GeoNova service endpoints. It is NOT yet integrated into the map; this version must not be described as adding provincial NSTDB coverage.
+- Verification: `node run-tests.cjs` — **46/46 checks passed**; `node --check sw.js` passed; ZIP integrity checked after packaging. These are source-level checks only; no live map-service/CORS or iPhone field test was possible here.
+- Deployment blocker: no authenticated GitHub write access or configured remote in this workspace. User must upload the ZIP contents to the repository root and commit. Live coverage remains unverified.
