@@ -1,0 +1,16 @@
+const fs=require('node:fs'),vm=require('node:vm'),assert=require('node:assert/strict');
+const html=fs.readFileSync(require('node:path').join(__dirname,'..','index.html'),'utf8');
+const script=[...html.matchAll(/<script(?:\s[^>]*)?>([\s\S]*?)<\/script>/gi)].map(x=>x[1]).filter(x=>x.trim()).join('\n');
+const helpers=script.match(/function hasForecastNumber\(value\)[\s\S]*?\n}\nfunction applySelectedWindHour[\s\S]*?\n}\nfunction renderWindHourly\(\)[\s\S]*?\n}/);
+assert(helpers,'hourly forecast null-safe helpers and renderers must exist');
+assert(html.includes('Map-first prototype v14.5.33'),'visible version must advance');
+assert(fs.readFileSync(require('node:path').join(__dirname,'..','sw.js'),'utf8').includes('fieldtrack-shell-v14.5.33'),'service-worker cache must advance');
+const buttons=[],els={windHourlyList:{innerHTML:'',querySelectorAll(){return buttons}},windHourlyStatus:{textContent:''},windZoneTitle:{textContent:''}};
+const ctx={windHourlyData:{time:['2027-01-01T08:00','2027-01-01T09:00','2027-01-01T10:00'],wind_speed_10m:[null,7,12],wind_direction_10m:[null,180,270]},windSelectedDay:0,windSelectedHourIndex:null,windZone:'hunt',$:id=>els[id],esc:String,windDirectionLabel:()=> 'W',Date,Number,Math,document:{querySelectorAll:()=>[]}};
+vm.runInNewContext(helpers[0],ctx);
+assert.equal(ctx.hasForecastNumber(null),false);assert.equal(ctx.hasForecastNumber(''),false);assert.equal(ctx.hasForecastNumber(0),true);
+ctx.renderWindHourly();
+assert.match(els.windHourlyList.innerHTML,/— km\/h/,'missing hourly speed must display a dash, not false zero');
+assert.match(els.windHourlyList.innerHTML,/<span class="arrow">—<\/span>/,'missing direction must not display a north arrow');
+assert.match(els.windHourlyList.innerHTML,/12\.0 km\/h/,'valid zero-independent wind values remain visible');
+console.log('PASS: missing hourly wind speed/direction stay unavailable instead of becoming 0 km/h and north; valid readings remain visible.');

@@ -1,0 +1,10 @@
+const fs=require('fs'),assert=require('assert');
+const s=fs.readFileSync('index.html','utf8');
+assert(s.includes('current=temperature_2m,wind_speed_10m,wind_direction_10m,wind_gusts_10m&hourly=wind_speed_10m,wind_direction_10m&daily=wind_speed_10m_max,wind_direction_10m_dominant,wind_gusts_10m_max'),'current, hourly and daily fields must be requested together');
+assert(s.includes('lastCombinedWindData={lat:Number(lat),lon:Number(lon),hourly:d.hourly,daily:d.daily,current:c}'),'all forecast periods must be retained from the same response');
+assert(s.includes('windHourlyData=d.hourly;renderWindHourly();'),'hourly UI must use combined response');
+assert(s.includes("if(!$('windForecast').hidden)renderWindForecastData(d.daily)"),'daily UI must use same combined response');
+assert(s.includes('samePoint=lastCombinedWindData&&'),'opening daily panel at same coordinates must reuse combined response');
+assert(s.includes('if(request!==windForecastRequest)return'),'stale location response must not overwrite newer forecast');
+assert(s.includes('Map-first prototype v14.5.33'),'visible build version must advance');
+console.log('PASS: current, hourly and daily wind share one location/timezone/unit-consistent Open-Meteo response; daily panel reuses the same payload and stale responses are guarded.');

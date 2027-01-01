@@ -174,3 +174,41 @@ Prepared v14.5.25 with expanded OSM way/lifecycle classes, forestry cutline retr
 
 ## Current package
 - Current next build: **v14.5.27**, based on the user's v14.5.26 upload. This is a version-label/cache-key correction; no new feature integration is claimed.
+
+## 2026-12-28 — v14.5.30 persistent regional Roads & Trails cache
+- Added normalized regional cache keys so small pans/viewport changes can reuse one larger cached area instead of issuing a new exact-bounds query every time.
+- Added IndexedDB persistence for successful OSM trail responses, with a seven-day freshness window and a 150-area storage cap. Kept the existing 40-entry memory cache, in-flight request de-duplication, sequential endpoint fallback, and stale-response guard.
+- Bumped the visible build and service-worker shell cache to v14.5.30.
+- Added a dedicated persistent-cache regression test. Full automated suite: **48/48 passed** on 2026-12-28.
+- Not deployed and not verified on physical iPhone/Android hardware. First-load speed still depends on external data services; this change primarily accelerates revisits and nearby pans. Coverage still depends on source data.
+
+## 2026-12-30 — v14.5.31 hourly wind unit correction
+- Inspected the actual available v14.5.30 ZIP rather than relying on prior progress claims.
+- Found that the hourly Open-Meteo request explicitly requested `wind_speed_unit=kmh`, but the hourly cards and selected-hour summary converted those km/h values to mph and labelled them mph. This directly explained a major apparent mismatch against the daily forecast, which was labelled km/h.
+- Corrected hourly cards and selected-hour summary to display the returned km/h values without conversion; updated visible version and service-worker cache key to v14.5.31.
+- Added `tests/test_wind_hourly_units_v14_5_31.cjs`.
+- This is a verified unit/display correction only. Hourly and daily forecasts still use separate API requests, so request synchronization and real-world forecast differences remain open work. No live API or device verification is claimed.
+
+
+## 2026-12-31 — v14.5.32 unified weather response
+- Re-inspected the staged v14.5.31 source and confirmed the earlier hourly/daily synchronization claim was not yet implemented: `loadWeather`, `loadWindHourly`, and `loadWindForecast` made three separate Open-Meteo requests.
+- Replaced those separate requests with one forecast request containing `current`, `hourly`, and `daily` fields, using the same coordinates, automatic local timezone, and km/h units. The hourly and daily panels now render from the same response payload.
+- Opening the 7-day panel at the same coordinates reuses the existing combined response instead of making a second request. Newer location requests invalidate older responses before they can overwrite the UI.
+- Preserved daily maximum wind/gust and dominant FROM-direction presentation; this does not mean a daily maximum should equal every hourly reading. It ensures both views are drawn from the same model response and unit basis.
+- Added static regression coverage plus a runtime VM test confirming one API call supplies current/hourly/daily values and the daily panel reuses that payload.
+- Verification: `node run-tests.cjs` — **50/50 checks passed** before the additional runtime test; the added runtime test also passed independently. Final full-suite rerun pending.
+- Not verified: live Open-Meteo behaviour, iPhone rendering, or deployed GitHub Pages. No authenticated GitHub repository connection is present in this workspace.
+
+## 2026-12-31 — current official Nova Scotia trail-data references
+- Current search confirms the provincial NSTDB Roads, Trails and Rails dataset was updated **May 5, 2026** and is available under the Nova Scotia Open Government Licence. Its metadata describes roads, trails and rail features, but the dataset's contents/scale do not guarantee every informal ATV or woods trail.
+- GeoNOVA reported on **November 16, 2026** that updated NSTDB topographic data using 2023/24 aerial photography covers more than 10,000 km² (about 11.5% of provincial map-sheet coverage), including parts of Cumberland, Colchester and Halifax counties.
+- The authoritative Nova Scotia Road Network is a complementary road-centreline source; it is not a substitute for a complete recreational-trail inventory.
+- Sources: https://data.novascotia.ca/Roads-Driving-and-Transport/Nova-Scotia-Topographic-DataBase-Roads-Trails-and-/4fz9-jce3 ; https://geonova.novascotia.ca/nova-scotia-topographic-data-updates-now-available ; https://data.novascotia.ca/Roads-Driving-and-Transport/Nova-Scotia-Road-Network-NSRN-/484g-adjn
+
+## 2027-01-01 — v14.5.33 hourly forecast null-value correction
+- Re-opened and inspected the staged v14.5.32 ZIP in the current workspace. Confirmed the combined current/hourly/daily Open-Meteo request is present in source.
+- Found a remaining hourly-data edge case: `Number(null)` evaluates to zero, so absent hourly speed/direction values could be rendered as `0 km/h` and north even though daily values already had an explicit missing-value guard.
+- Added `hasForecastNumber()` and applied it to hourly cards, selected-hour summaries, and direction labels. Valid zero wind remains a legitimate numeric value; null/undefined/empty values display as unavailable.
+- Updated visible version and service-worker shell cache to v14.5.33; added a runtime regression test for missing and valid values; adjusted existing assertions to the new helper.
+- Verification: `node run-tests.cjs` — **52/52 passed**.
+- No live API/device test or GitHub deployment was performed. The current workspace has no authenticated GitHub remote; user upload/commit remains required for hosted verification.

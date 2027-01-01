@@ -2,7 +2,7 @@ const fs=require('fs'),assert=require('assert');
 const s=fs.readFileSync('index.html','utf8');
 assert(s.includes('let windHuntLocation=null,windHuntBearing=null,windHuntLayer=null,windHourlyData=null,windSelectedDay=0,windSelectedHourIndex=null,windZone=\'hunt\';'),'selected hour state missing');
 assert(s.includes('function applySelectedWindHour(i)'),'single selected-hour handler missing');
-assert(s.includes('setWindHuntBearing(direction)'),'selected hour must rotate map wind sector');
+assert(s.includes('setWindHuntBearing(Number(direction))'),'selected hour must rotate map wind sector');
 assert(s.includes('windSelectedHourIndex=i'),'selected hour must be retained');
 assert(s.includes("windSelectedDay=Number(b.dataset.day);windSelectedHourIndex=null;renderWindHourly()"),'changing forecast day must clear stale selected hour');
 assert(s.includes("windZone==='hunt'?'HuntZone scent direction':'LandZone waterfowl approach'"),'zone-specific selected-hour status missing');

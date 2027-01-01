@@ -1,0 +1,27 @@
+const fs=require('fs'),vm=require('vm'),assert=require('assert');
+const html=fs.readFileSync('index.html','utf8');
+const script=[...html.matchAll(/<script(?:\s[^>]*)?>([\s\S]*?)<\/script>/gi)].map(x=>x[1]).filter(x=>x.trim()).join('\n');
+const helper=script.match(/function renderWindForecastData\(day\)\{[\s\S]*?\n(?=async function loadWeather)/);
+const loader=script.match(/async function loadWeather\(lat,lon\)\{[\s\S]*?\n(?=async function loadWindForecast)/);
+const daily=script.match(/async function loadWindForecast\(lat,lon\)\{[\s\S]*?\n(?=\$\('showWindForecast'\)\.onclick)/);
+assert(helper&&loader&&daily,'combined forecast functions must be present');
+const ids=['windForecastStatus','windForecastList','windHourlyStatus','windHourlyList','weatherText','windSpeed','windDir','windForecast'];
+const els=Object.fromEntries(ids.map(id=>[id,{textContent:'',innerHTML:'',hidden:false}]));
+let calls=0,hourlyRendered=null,compassCalls=0;
+const dates=Array.from({length:7},(_,i)=>`2026-12-${String(i+1).padStart(2,'0')}`);
+const payload={current:{temperature_2m:4,wind_speed_10m:18,wind_direction_10m:270,wind_gusts_10m:27,time:'2026-12-31T08:00'},hourly:{time:[dates[0]+'T08:00'],wind_speed_10m:[18],wind_direction_10m:[270]},daily:{time:dates,wind_speed_10m_max:[22,23,24,25,26,27,28],wind_direction_10m_dominant:[270,260,250,240,230,220,210],wind_gusts_10m_max:[30,31,32,33,34,35,36]}};
+const ctx={windForecastRequest:0,lastWeatherLocation:null,lastCombinedWindData:null,windHourlyData:null,$:id=>els[id],setWindHuntLocation(){},renderWindHourly(){hourlyRendered=ctx.windHourlyData},updateWindCompass(){compassCalls++;return {from:270,fromLabel:'W'}},nice:n=>Number(n).toFixed(1),formatBearing:n=>String(Math.round(n)).padStart(3,'0'),cardinal16:()=> 'W',esc:s=>String(s),fetch:async url=>{calls++;assert(url.includes('current=')&&url.includes('hourly=')&&url.includes('daily='));return {ok:true,json:async()=>payload}},Date,Number,Math};
+vm.runInNewContext(helper[0]+'\n'+loader[0]+'\n'+daily[0],ctx);
+(async()=>{
+ await ctx.loadWeather(44.5,-63.6);
+ assert.equal(calls,1,'one API request supplies all forecast periods');
+ assert.strictEqual(hourlyRendered,payload.hourly,'hourly renderer receives combined response hourly data');
+ assert.strictEqual(ctx.lastCombinedWindData.daily,payload.daily,'daily data is retained from same response');
+ assert(els.weatherText.textContent.includes('4.0°C'));
+ els.windForecast.hidden=false;
+ await ctx.loadWindForecast(44.5,-63.6);
+ assert.equal(calls,1,'daily panel reuses same-coordinate response without another API request');
+ assert(els.windForecastList.innerHTML.includes('28.0 km/h'));
+ assert.equal(compassCalls,1);
+ console.log('PASS: runtime check confirms one request supplies current/hourly/daily data and opening the daily panel reuses that exact response.');
+})().catch(e=>{console.error(e);process.exitCode=1});
