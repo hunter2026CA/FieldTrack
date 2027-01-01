@@ -15,7 +15,7 @@ const checks = [
   ['device-local backup and restore controls', /id="exportData"[\s\S]*id="importData"[\s\S]*id="importFile"[\s\S]*id="dataStatus"/],
   ['backup and restore is included in Land tab', /land:\[[^\]]*'Map backup & restore'/],
   ['legacy group-sharing controls are removed', !/\b(groupName|shareNote|exportGroup|importGroup|shareStatus)\b/.test(html)],
-  ['group chat is disclosed as inactive pending backend and shared trail-camera upload remains excluded', /Hunter group chat/.test(html) && /live messaging is not active/.test(html) && !/shared trail.camera photo upload/i.test(html)]
+  ['group chat is connected to authenticated accounts and shared trail-camera uploads remain excluded', /Hunter groups/.test(html) && /from\('group_messages'\)\.insert/.test(html) && /postgres_changes/.test(html) && !/shared trail.camera photo upload/i.test(html)]
 ];
 for (const [name, test] of checks) {
   assert(test instanceof RegExp ? test.test(html) : test, name);

@@ -2,7 +2,7 @@
   "id": "./",
   "name": "FieldTrack Hunting Navigator",
   "short_name": "FieldTrack",
-  "description": "Map-first GPS hunting map with locally saved stands, waypoints, boundaries and tracks.",
+  "description": "Map-first hunting navigator with GPS tracking, private hunter accounts, groups, saved stands, waypoints, boundaries and routes.",
   "start_url": "./",
   "scope": "./",
   "display": "standalone",
@@ -10,6 +10,11 @@
   "background_color": "#101812",
   "theme_color": "#172219",
   "icons": [
-    { "src": "./fieldtrack-icon.svg", "sizes": "any", "type": "image/svg+xml", "purpose": "any maskable" }
+    {
+      "src": "./fieldtrack-icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    }
   ]
 }

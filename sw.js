@@ -1,18 +1,19 @@
-/* FieldTrack v14.6.0: resilient app-shell precache for GitHub Pages project paths.
+/* FieldTrack v15.0.0: resilient app-shell precache for GitHub Pages project paths.
    Basemap tiles and weather deliberately remain network-only. */
 'use strict';
-const SHELL_CACHE = 'fieldtrack-shell-v14.6.0';
+const SHELL_CACHE = 'fieldtrack-shell-v15.0.0';
 const LIBRARY_CACHE = 'fieldtrack-libraries-v1';
 const SCOPE_URL = self.registration.scope;
 const INDEX_URL = new URL('index.html', SCOPE_URL).href;
 const SHELL_URLS = [INDEX_URL, new URL('manifest.webmanifest', SCOPE_URL).href, new URL('fieldtrack-icon.svg', SCOPE_URL).href];
-const LIBRARY_HOSTS = new Set(['unpkg.com']);
+const LIBRARY_HOSTS = new Set(['unpkg.com','cdn.jsdelivr.net']);
 const LIBRARY_URLS = [
   'https://unpkg.com/leaflet@1.9.4/dist/leaflet.css',
   'https://unpkg.com/leaflet@1.9.4/dist/leaflet.js',
   'https://unpkg.com/esri-leaflet@3.0.15/dist/esri-leaflet.js',
   'https://unpkg.com/maplibre-gl@5.6.2/dist/maplibre-gl.css',
-  'https://unpkg.com/maplibre-gl@5.6.2/dist/maplibre-gl.js'
+  'https://unpkg.com/maplibre-gl@5.6.2/dist/maplibre-gl.js',
+  'https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2'
 ];
 
 self.addEventListener('install', event => {
