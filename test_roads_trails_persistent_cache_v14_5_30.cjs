@@ -2,11 +2,11 @@
 const fs=require('node:fs');
 const assert=require('node:assert/strict');
 const html=fs.readFileSync(require('node:path').join(__dirname,'..','index.html'),'utf8');
-assert.ok(html.includes('Map-first prototype v14.5.33'),'version is visible');
+assert.ok(html.includes('Map-first prototype v14.6.0'),'version is visible');
 assert.ok(html.includes("const roadsTrailsDbName='fieldtrack-roads-trails-v1'"),'uses a dedicated IndexedDB cache');
 assert.ok(html.includes('function roadsTrailsAreaKey(box)'),'normalizes nearby viewports to reusable area keys');
 assert.ok(html.includes('7*86400000'),'expires saved areas after seven days');
 assert.ok(html.includes('items.length-150'),'bounds persistent cache to 150 areas');
 assert.ok(html.includes('roadsTrailsDiskPut(key,collection)'),'persists successful network results');
 assert.ok(html.includes('Previously loaded map lines were retained'),'keeps useful map lines on request failure');
-console.log('PASS: v14.5.33 persistent regional cache, 7-day expiry, bounded storage, and fallback retention verified.');
+console.log('PASS: v14.6.0 persistent regional cache, 7-day expiry, bounded storage, and fallback retention verified.');

@@ -100,10 +100,25 @@ button{cursor:pointer;font-weight:650}button.primary{background:var(--accent);co
 .harvest-photo-button{display:block;width:auto;max-width:100%;padding:0;margin-top:7px;background:transparent;border:0;text-align:left}
 .harvest-photo-button img{display:block;max-width:100%;max-height:150px;border-radius:8px}
 .harvest-photo-button:focus-visible{outline:3px solid var(--accent);outline-offset:3px}
+
+/* v14.6.0 home-first entry experience */
+#ftHome{position:fixed;inset:0;z-index:3000;display:flex;align-items:center;justify-content:center;padding:24px 20px calc(24px + env(safe-area-inset-bottom));background:radial-gradient(ellipse at 50% 15%,#344b35 0%,#17251b 48%,#0c130e 100%);color:#f4f7ef;overflow:auto}
+#ftHome[hidden]{display:none!important}.ft-home-inner{width:min(100%,520px);margin:auto}.ft-home-mark{text-align:center;margin-bottom:28px}.ft-home-emblem{width:76px;height:76px;border-radius:23px;margin:0 auto 15px;display:grid;place-items:center;background:#a7d36b;color:#172014;font-size:43px;font-weight:900;box-shadow:0 10px 35px #0006}.ft-home-title{font-size:34px;line-height:1;font-weight:900;letter-spacing:1px}.ft-home-title span{color:#a7d36b}.ft-home-tag{color:#c3cfbd;font-size:13px;margin-top:10px}.ft-home-card{background:#17231beF;border:1px solid #50624f;border-radius:19px;padding:18px;margin:12px 0;box-shadow:0 12px 32px #0005}.ft-home-card h2{font-size:15px;margin:0 0 8px;color:#b9e17f;letter-spacing:.5px}.ft-home-card p{font-size:13px;line-height:1.5;color:#c4d0c0}.ft-home-actions{display:grid;gap:9px;margin-top:18px}.ft-home-actions button{min-height:49px;margin:0;border-radius:12px;font-size:15px}.ft-home-primary{background:#a7d36b!important;color:#172014!important;border-color:#a7d36b!important}.ft-home-secondary{background:#243328!important}.ft-home-note{font-size:11px!important;color:#9eac9c!important;text-align:center;margin-top:15px!important}.ft-service-note{border-left:3px solid #e5b75d;padding:8px 10px;background:#302a1c;border-radius:7px;color:#f0dfb8;font-size:12px;line-height:1.45}
+#ftAccountDialog,#ftChatDialog{position:fixed;inset:0;z-index:3100;background:#050906df;display:flex;align-items:center;justify-content:center;padding:20px}#ftAccountDialog[hidden],#ftChatDialog[hidden]{display:none!important}.ft-dialog-card{width:min(100%,440px);max-height:85dvh;overflow:auto;background:#19251c;border:1px solid #50624f;border-radius:18px;padding:18px;box-shadow:0 18px 50px #0009}.ft-dialog-card h2{margin:0 0 10px;color:#b9e17f}.ft-dialog-card button{margin-top:8px}
 </style>
 </head>
 <body>
-<header><div><div class="brand">FIELD<span>TRACK</span></div><div class="sub">Map-first prototype v14.5.33 • harvest photo viewer • harvest backup export • floating map controls • collapsible wind analysis • live GPS follow • drag-to-measure • free-data-first • Nova Scotia rut overlays</div></div><div style="display:flex;flex-direction:column;align-items:flex-end;gap:3px"><span class="badge" title="FieldTrack version 14.5.33">v14.5.33</span><span id="connectionStatus" class="sub" role="status" aria-live="polite">Checking connection…</span></div></header>
+<section id="ftHome" aria-label="FieldTrack home">
+ <div class="ft-home-inner">
+  <div class="ft-home-mark"><div class="ft-home-emblem" aria-hidden="true">⌖</div><div class="ft-home-title">FIELD<span>TRACK</span></div><div class="ft-home-tag">Your hunting ground. Your map. Your records.</div></div>
+  <div class="ft-home-card"><h2>WELCOME TO FIELDTRACK</h2><p>A map-first hunting navigator for GPS tracking, saved stands, waypoints, property boundaries and local wind analysis.</p><div class="ft-home-actions"><button id="ftEnterMap" class="ft-home-primary" type="button">Open hunting map</button><button id="ftOpenAccount" class="ft-home-secondary" type="button">Sign in / Create account</button><button id="ftOpenChat" class="ft-home-secondary" type="button">Hunter group chat</button></div><p class="ft-home-note">Free-data-first prototype • Nova Scotia development area</p></div>
+  <div class="ft-home-card"><h2>BUILT FOR THE FIELD</h2><p>Satellite maps, mapped roads and trails where source data exists, Crown Land overlays, GPS route recording, saved hunting locations and wind forecasts.</p></div>
+  <p class="ft-home-note">Map imagery, trail coverage and weather require an internet connection. GPS and saved records have device/browser limitations.</p>
+ </div>
+</section>
+<section id="ftAccountDialog" hidden role="dialog" aria-modal="true" aria-labelledby="ftAccountTitle"><div class="ft-dialog-card"><h2 id="ftAccountTitle">Hunter account</h2><div class="ft-service-note">Account registration and secure sign-in are not connected yet. This prototype does not collect or store passwords. A hosted authentication service and project credentials are required before accounts can be enabled.</div><button id="ftAccountClose" type="button">Back to home</button></div></section>
+<section id="ftChatDialog" hidden role="dialog" aria-modal="true" aria-labelledby="ftChatTitle"><div class="ft-dialog-card"><h2 id="ftChatTitle">Hunter group chat</h2><div class="ft-service-note">Group chat is now part of the requested FieldTrack scope, but live messaging is not active. It needs authenticated hunter accounts, a secure database/realtime service, access rules and a deployment configuration. No messages are being sent or stored by this screen.</div><p>Planned: private hunting groups, member invites, group messages and clear controls over who can see group content.</p><button id="ftChatClose" type="button">Back to home</button></div></section>
+<header><div><div class="brand">FIELD<span>TRACK</span></div><div class="sub">Map-first prototype v14.6.0 • harvest photo viewer • harvest backup export • floating map controls • collapsible wind analysis • live GPS follow • drag-to-measure • free-data-first • Nova Scotia rut overlays</div></div><div style="display:flex;flex-direction:column;align-items:flex-end;gap:3px"><span class="badge" title="FieldTrack version 14.6.0">v14.6.0</span><span id="connectionStatus" class="sub" role="status" aria-live="polite">Checking connection…</span></div></header>
 <main>
 <aside>
  <div class="card"><h3>Map & terrain</h3>
@@ -273,6 +288,14 @@ button{cursor:pointer;font-weight:650}button.primary{background:var(--accent);co
 <script>
 // Define the DOM lookup helper before any event handlers use it.
 const $=id=>document.getElementById(id);
+// Home-first navigation. Authentication and group messaging are intentionally not faked;
+// their dialogs explain the backend dependency until a real service is configured.
+$('ftEnterMap').addEventListener('click',()=>{$('ftHome').hidden=true;setTimeout(()=>{if(typeof map!=='undefined'&&map)map.invalidateSize()},120)});
+$('ftOpenAccount').addEventListener('click',()=>{$('ftAccountDialog').hidden=false});
+$('ftAccountClose').addEventListener('click',()=>{$('ftAccountDialog').hidden=true});
+$('ftOpenChat').addEventListener('click',()=>{$('ftChatDialog').hidden=false});
+$('ftChatClose').addEventListener('click',()=>{$('ftChatDialog').hidden=true});
+
 // Report browser connectivity, with a same-origin probe to catch stale iOS online state.
 let connectionCheckId=0;
 async function updateConnectionStatus(){const el=$('connectionStatus');if(!el)return;const checkId=++connectionCheckId;let online=!!navigator.onLine;if(online){try{const probe=new URL('./manifest.webmanifest?ftcheck='+Date.now(),document.baseURI);await fetch(probe.href,{method:'HEAD',cache:'no-store'});}catch(_){online=false;}}if(checkId!==connectionCheckId)return;el.textContent=online?'Online':'Offline';el.title=online?'Internet connection available. Map and weather services can load.':'Offline. Saved data stays on this device; basemap and weather may be unavailable.';el.setAttribute('data-online',String(online));el.style.color=online?'#b8c4b5':'#f3ca72';}

@@ -1,0 +1,10 @@
+const fs=require('node:fs');const assert=require('node:assert/strict');const html=fs.readFileSync('index.html','utf8');
+for(const id of ['ftHome','ftEnterMap','ftOpenAccount','ftOpenChat','ftAccountDialog','ftChatDialog','ftAccountClose','ftChatClose'])assert(html.includes(`id="${id}"`),`missing ${id}`);
+assert.match(html,/FIELD<span>TRACK<\/span>/,'home brand');
+assert.match(html,/Open hunting map/,'map entry action');
+assert.match(html,/does not collect or store passwords/,'no fake password capture');
+assert.match(html,/live messaging is not active/,'chat backend limitation disclosed');
+assert.match(html,/setTimeout\(\(\)=>\{if\(typeof map/,'map invalidated after home dismissal');
+const ids=[...html.matchAll(/\bid="([^"]+)"/g)].map(x=>x[1]);assert.equal(ids.length,new Set(ids).size,'duplicate HTML IDs');
+const js=[...html.matchAll(/<script>([\s\S]*?)<\/script>/g)].map(x=>x[1]);for(const code of js)new Function(code);
+console.log('PASS: home-first screen, map entry, account/chat dependency disclosures, no fake credentials or messages, unique IDs and inline JavaScript syntax.');
