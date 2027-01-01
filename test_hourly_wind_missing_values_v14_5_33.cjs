@@ -3,8 +3,8 @@ const html=fs.readFileSync(require('node:path').join(__dirname,'..','index.html'
 const script=[...html.matchAll(/<script(?:\s[^>]*)?>([\s\S]*?)<\/script>/gi)].map(x=>x[1]).filter(x=>x.trim()).join('\n');
 const helpers=script.match(/function hasForecastNumber\(value\)[\s\S]*?\n}\nfunction applySelectedWindHour[\s\S]*?\n}\nfunction renderWindHourly\(\)[\s\S]*?\n}/);
 assert(helpers,'hourly forecast null-safe helpers and renderers must exist');
-assert(html.includes('Map-first prototype v15.0.0'),'visible version must advance');
-assert(fs.readFileSync(require('node:path').join(__dirname,'..','sw.js'),'utf8').includes('fieldtrack-shell-v15.0.0'),'service-worker cache must advance');
+assert(html.includes('Map-first prototype v15.0.1'),'visible version must advance');
+assert(fs.readFileSync(require('node:path').join(__dirname,'..','sw.js'),'utf8').includes('fieldtrack-shell-v15.0.1'),'service-worker cache must advance');
 const buttons=[],els={windHourlyList:{innerHTML:'',querySelectorAll(){return buttons}},windHourlyStatus:{textContent:''},windZoneTitle:{textContent:''}};
 const ctx={windHourlyData:{time:['2027-01-01T08:00','2027-01-01T09:00','2027-01-01T10:00'],wind_speed_10m:[null,7,12],wind_direction_10m:[null,180,270]},windSelectedDay:0,windSelectedHourIndex:null,windZone:'hunt',$:id=>els[id],esc:String,windDirectionLabel:()=> 'W',Date,Number,Math,document:{querySelectorAll:()=>[]}};
 vm.runInNewContext(helpers[0],ctx);
