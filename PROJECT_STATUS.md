@@ -9,4 +9,4 @@
 
 Outstanding: two-account live auth/RLS/realtime testing; email/push invitations; harvest cloud table/storage; Canada-wide province and official regulation datasets; more licensed trail/map sources; offline basemap support subject to terms; provider-cost review.
 
-Current package: FieldTrack v15.0.2. Home navigation and multi-point yardage tool added; live backend and multi-account integration still require real-device testing.
+Current package: FieldTrack v15.0.3. Home navigation and multi-point yardage tool added. v15.0.3 moves yardage into a dedicated map mode with a plus-to-lock workflow and live yardage labels on the line; real-device testing is still required.

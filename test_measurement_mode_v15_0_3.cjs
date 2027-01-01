@@ -1,0 +1,14 @@
+'use strict';
+const fs=require('node:fs');const assert=require('node:assert/strict');
+const html=fs.readFileSync(require('node:path').join(__dirname,'..','index.html'),'utf8');
+for(const id of ['ftMeasureMode','ftMeasureTotal','ftMeasureHint','ftMeasureAdd','ftMeasureUndo','ftMeasureClear','ftMeasureDone','ftMeasureExit','ftStartChain']) assert.match(html,new RegExp(`id=["']${id}["']`),`missing ${id}`);
+assert.match(html,/ftStartChain[^\n]*ftChainStart\(\)/,'Tools launches dedicated measurement mode');
+assert.match(html,/function ftChainStart\(\)[\s\S]*?\$\('ftMeasureMode'\)\.hidden=false/,'measurement controls replace Tools panel');
+assert.match(html,/ftChainLabel=L\.tooltip\([\s\S]*?className:'ft-live-yardage'/,'live yardage is displayed on the measurement line');
+assert.match(html,/\$\('ftMeasureAdd'\)\.addEventListener\('click',[\s\S]*?ftChainPoints\.push\(ftChainPreview\)/,'plus locks the live endpoint as another point');
+assert.match(html,/\$\('ftMeasureUndo'\)[\s\S]*?ftChainPoints\.pop\(\)/,'undo removes the last point');
+assert.match(html,/\$\('ftMeasureDone'\)[\s\S]*?ftChainExit\(\)/,'done exits measurement mode');
+assert.match(html,/map\.on\('mousemove',[\s\S]*?ftChainRender\(e\.latlng\)/,'live preview updates while moving');
+assert.match(html,/Map-first prototype v15\.0\.3/,'version is updated');
+const ids=[...html.matchAll(/\bid=["']([^"']+)["']/g)].map(x=>x[1]);assert.equal(ids.length,new Set(ids).size,'HTML ids must be unique');
+console.log('PASS: dedicated map measurement mode, plus-to-lock multi-point workflow, live line label, cumulative total, undo/clear/done, and unique IDs.');

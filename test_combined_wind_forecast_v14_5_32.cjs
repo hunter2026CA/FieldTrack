@@ -6,5 +6,5 @@ assert(s.includes('windHourlyData=d.hourly;renderWindHourly();'),'hourly UI must
 assert(s.includes("if(!$('windForecast').hidden)renderWindForecastData(d.daily)"),'daily UI must use same combined response');
 assert(s.includes('samePoint=lastCombinedWindData&&'),'opening daily panel at same coordinates must reuse combined response');
 assert(s.includes('if(request!==windForecastRequest)return'),'stale location response must not overwrite newer forecast');
-assert(s.includes('Map-first prototype v15.0.1'),'visible build version must advance');
+assert(s.includes('Map-first prototype v15.0.3'),'visible build version must advance');
 console.log('PASS: current, hourly and daily wind share one location/timezone/unit-consistent Open-Meteo response; daily panel reuses the same payload and stale responses are guarded.');

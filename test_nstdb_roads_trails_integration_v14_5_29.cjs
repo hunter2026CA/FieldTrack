@@ -7,5 +7,5 @@ assert.ok(html.includes('L.esri.dynamicMapLayer'),'render the provincial service
 assert.ok(html.includes("if(nstdbRoadsLayer&&!map.hasLayer(nstdbRoadsLayer))nstdbRoadsLayer.addTo(map)"),'enable provincial layer with the Roads & Trails toggle');
 assert.ok(html.includes("if(nstdbRoadsLayer&&map.hasLayer(nstdbRoadsLayer))map.removeLayer(nstdbRoadsLayer)"),'remove provincial layer when the toggle is disabled');
 assert.ok(html.includes('OpenStreetMap routes will still be shown'),'retain OSM fallback if the provincial service fails');
-assert.ok(html.includes('Map-first prototype v15.0.1'),'advance visible build');
-console.log('PASS: NSTDB official map service, confirmed layer IDs, toggle lifecycle, OSM fallback, and v15.0.1 label verified.');
+assert.ok(html.includes('Map-first prototype v15.0.3'),'advance visible build');
+console.log('PASS: NSTDB official map service, confirmed layer IDs, toggle lifecycle, OSM fallback, and v15.0.3 label verified.');

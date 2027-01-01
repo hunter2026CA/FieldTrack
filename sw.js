@@ -1,7 +1,7 @@
-/* FieldTrack v15.0.2: resilient app-shell precache for GitHub Pages project paths.
+/* FieldTrack v15.0.3: resilient app-shell precache for GitHub Pages project paths.
    Basemap tiles and weather deliberately remain network-only. */
 'use strict';
-const SHELL_CACHE = 'fieldtrack-shell-v15.0.2';
+const SHELL_CACHE = 'fieldtrack-shell-v15.0.3';
 const LIBRARY_CACHE = 'fieldtrack-libraries-v1';
 const SCOPE_URL = self.registration.scope;
 const INDEX_URL = new URL('index.html', SCOPE_URL).href;
