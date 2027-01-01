@@ -8,3 +8,5 @@
 - No GitHub write access is available in this workspace. User must upload/commit package and test on deployed HTTPS site.
 
 Outstanding: two-account live auth/RLS/realtime testing; email/push invitations; harvest cloud table/storage; Canada-wide province and official regulation datasets; more licensed trail/map sources; offline basemap support subject to terms; provider-cost review.
+
+Current package: FieldTrack v15.0.2. Home navigation and multi-point yardage tool added; live backend and multi-account integration still require real-device testing.
